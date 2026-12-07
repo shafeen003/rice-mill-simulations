@@ -2,7 +2,7 @@
 
 বড় অটো রাইস মিলের গুদামঘর থেকে খোলা ট্রাকে ৫০ কেজির বস্তা লোড করার রোবটিক সিস্টেমের থ্রিডি সিমুলেশন।
 
-**লাইভ পেজ:** https://shafeen003.github.io/rice-mill-simulations/
+**লাইভ পেজ:** https://rice-mill-simulations.vercel.app/
 
 ## পেজের দুই অংশ
 
@@ -14,7 +14,7 @@
 ## প্রযুক্তি
 
 - Three.js r160 (unpkg CDN), কোনো বিল্ড ধাপ নেই — শুধু HTML ফাইল।
-- ফ্রি হোস্টিং: GitHub Pages।
+- ফ্রি হোস্টিং: Vercel (কোড GitHub-এ, ডেপ্লয় Vercel থেকে)।
 
 ## মূল প্রজেক্ট
 

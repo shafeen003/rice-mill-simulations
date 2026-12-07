@@ -1,16 +1,17 @@
 <!DOCTYPE html>
-<html lang="bn">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>রাইস মিল সিমুলেশন — অটো রাইস মিল রোবটিক সিস্টেম</title>
+<title data-i18n="docTitle">Rice Mill Simulation — Auto Rice Mill Robotic System</title>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
   * { box-sizing: border-box; }
   body { margin: 0; font-family: 'Noto Sans Bengali', sans-serif; background: #0f172a; color: #e2e8f0; }
-  header { padding: 28px 20px 20px; text-align: center; background: linear-gradient(135deg, #1e3a5f, #0f172a); border-bottom: 3px solid #f59e0b; }
+  header { position: relative; padding: 28px 20px 20px; text-align: center; background: linear-gradient(135deg, #1e3a5f, #0f172a); border-bottom: 3px solid #f59e0b; }
   header h1 { margin: 0 0 8px; font-size: 28px; color: #fbbf24; }
   header p { margin: 0; font-size: 16px; color: #cbd5e1; }
+  #langBtn { position: absolute; top: 14px; right: 14px; background: #f59e0b; color: #1a1a1a; border: none; border-radius: 8px; padding: 9px 16px; font-size: 15px; font-weight: bold; cursor: pointer; font-family: inherit; }
   main { max-width: 1100px; margin: 0 auto; padding: 20px 16px 40px; }
   section { margin-bottom: 36px; background: #1e293b; border: 1px solid #334155; border-radius: 12px; overflow: hidden; }
   section h2 { margin: 0; padding: 16px 20px; font-size: 22px; color: #fbbf24; background: #16233a; }
@@ -28,25 +29,70 @@
 </head>
 <body>
 <header>
-  <h1>অটো রাইস মিল — রোবটিক সিস্টেম সিমুলেশন</h1>
-  <p>বড় অটো রাইস মিলের গুদামঘর থেকে খোলা ট্রাকে ৫০ কেজির বস্তা লোড করার সম্পূর্ণ সিস্টেম — ডিজাইন + থ্রিডি সিমুলেশন</p>
+  <button id="langBtn">বাংলা</button>
+  <h1 data-i18n="h1">Auto Rice Mill — Robotic System Simulation</h1>
+  <p data-i18n="subtitle">A full system that loads 50 kg sacks from a big auto rice mill warehouse onto an open truck — design + 3D simulation</p>
 </header>
 <main>
   <section>
-    <h2>১. আর্টিকুলেটেড রোবট-আর্ম সিমুলেশন</h2>
-    <div class="desc">গুদামের ভেতরে বস্তার স্তূপ থেকে রোবট-আর্ম বস্তা তুলে কনভেয়রে দেয়, কনভেয়র থেকে দ্বিতীয় রোবট ট্রাকে লোড করে। Play চাপলে অ্যানিমেশন চলবে, ড্যাশবোর্ডে সময় আর বস্তার সংখ্যা দেখাবে।</div>
-    <iframe src="articulated.html" title="আর্টিকুলেটেড রোবট-আর্ম সিমুলেশন" loading="lazy"></iframe>
+    <h2 data-i18n="s1Title">1. Articulated Robot-Arm Simulation</h2>
+    <div class="desc" data-i18n="s1Desc">Inside the warehouse, a robot arm picks sacks from a pile and puts them on a conveyor; a second robot loads them from the conveyor onto the truck. Press Play and the animation runs; the dashboard shows the time and the sack count.</div>
+    <iframe src="articulated.html" title="Articulated robot-arm simulation" loading="lazy"></iframe>
   </section>
   <section>
-    <h2>২. গ্যান্ট্রি ট্রাক লোডার সিমুলেশন (v2 — বিস্তারিত)</h2>
-    <div class="desc">ট্রাকের উপরে পোর্টাল ফ্রেম (গ্যান্ট্রি) — ফ্রেম সামনে-পেছনে, ট্রলি ডানে-বামে, দড়ির হোইস্ট উপরে-নিচে চলে; নির্দিষ্ট জায়গা থেকে একটা একটা বস্তা তুলে ট্রাকে ২০০ বস্তা সাজায়। অটো-স্টার্ট ফিক্সড-সাইকেল, কোনো ক্যামেরা লাগে না।</div>
-    <iframe src="gantry-v2.html" title="গ্যান্ট্রি ট্রাক লোডার সিমুলেশন v2" loading="lazy"></iframe>
-    <div class="alt">সহজ সংস্করণটাও দেখতে চাইলে: <a href="gantry-v1.html" target="_blank">গ্যান্ট্রি সিমুলেশন v1 খুলুন</a></div>
+    <h2 data-i18n="s2Title">2. Gantry Truck Loader Simulation (v2 — detailed)</h2>
+    <div class="desc" data-i18n="s2Desc">A portal frame (gantry) over the truck — the frame moves front-back, the trolley moves left-right, and the rope hoist moves up-down. It picks one sack at a time from a fixed point and stacks 200 sacks in the truck. Auto-start fixed cycle, no camera needed.</div>
+    <iframe src="gantry-v2.html" title="Gantry truck loader simulation v2" loading="lazy"></iframe>
+    <div class="alt" data-i18n-html="altV1">Want the simple version? <a href="gantry-v1.html" target="_blank">Open gantry simulation v1</a></div>
   </section>
 </main>
-<footer>
-  রাইস মিল অটোমেশন প্রজেক্ট — ডিজাইন + সিমুলেশন • ফ্রি হোস্টিং: GitHub Pages •
-  <a href="https://github.com/shafeen003/rice-mill-simulations" target="_blank">সোর্স কোড (GitHub)</a>
+<footer data-i18n-html="footer">
+  Rice Mill Automation Project — Design + Simulation • Free hosting: Vercel •
+  <a href="https://github.com/shafeen003/rice-mill-simulations" target="_blank">Source code (GitHub)</a>
 </footer>
+<script>
+let lang = 'en';
+const I18N = {
+  en: {
+    docTitle: 'Rice Mill Simulation — Auto Rice Mill Robotic System',
+    h1: 'Auto Rice Mill — Robotic System Simulation',
+    subtitle: 'A full system that loads 50 kg sacks from a big auto rice mill warehouse onto an open truck — design + 3D simulation',
+    s1Title: '1. Articulated Robot-Arm Simulation',
+    s1Desc: 'Inside the warehouse, a robot arm picks sacks from a pile and puts them on a conveyor; a second robot loads them from the conveyor onto the truck. Press Play and the animation runs; the dashboard shows the time and the sack count.',
+    s2Title: '2. Gantry Truck Loader Simulation (v2 — detailed)',
+    s2Desc: 'A portal frame (gantry) over the truck — the frame moves front-back, the trolley moves left-right, and the rope hoist moves up-down. It picks one sack at a time from a fixed point and stacks 200 sacks in the truck. Auto-start fixed cycle, no camera needed.',
+    altV1: 'Want the simple version? <a href="gantry-v1.html" target="_blank">Open gantry simulation v1</a>',
+    footer: 'Rice Mill Automation Project — Design + Simulation • Free hosting: Vercel • <a href="https://github.com/shafeen003/rice-mill-simulations" target="_blank">Source code (GitHub)</a>'
+  },
+  bn: {
+    docTitle: 'রাইস মিল সিমুলেশন — অটো রাইস মিল রোবটিক সিস্টেম',
+    h1: 'অটো রাইস মিল — রোবটিক সিস্টেম সিমুলেশন',
+    subtitle: 'বড় অটো রাইস মিলের গুদামঘর থেকে খোলা ট্রাকে ৫০ কেজির বস্তা লোড করার সম্পূর্ণ সিস্টেম — ডিজাইন + থ্রিডি সিমুলেশন',
+    s1Title: '১. আর্টিকুলেটেড রোবট-আর্ম সিমুলেশন',
+    s1Desc: 'গুদামের ভেতরে বস্তার স্তূপ থেকে রোবট-আর্ম বস্তা তুলে কনভেয়রে দেয়, কনভেয়র থেকে দ্বিতীয় রোবট ট্রাকে লোড করে। Play চাপলে অ্যানিমেশন চলবে, ড্যাশবোর্ডে সময় আর বস্তার সংখ্যা দেখাবে।',
+    s2Title: '২. গ্যান্ট্রি ট্রাক লোডার সিমুলেশন (v2 — বিস্তারিত)',
+    s2Desc: 'ট্রাকের উপরে পোর্টাল ফ্রেম (গ্যান্ট্রি) — ফ্রেম সামনে-পেছনে, ট্রলি ডানে-বামে, দড়ির হোইস্ট উপরে-নিচে চলে; নির্দিষ্ট জায়গা থেকে একটা একটা বস্তা তুলে ট্রাকে ২০০ বস্তা সাজায়। অটো-স্টার্ট ফিক্সড-সাইকেল, কোনো ক্যামেরা লাগে না।',
+    altV1: 'সহজ সংস্করণটাও দেখতে চাইলে: <a href="gantry-v1.html" target="_blank">গ্যান্ট্রি সিমুলেশন v1 খুলুন</a>',
+    footer: 'রাইস মিল অটোমেশন প্রজেক্ট — ডিজাইন + সিমুলেশন • ফ্রি হোস্টিং: Vercel • <a href="https://github.com/shafeen003/rice-mill-simulations" target="_blank">সোর্স কোড (GitHub)</a>'
+  }
+};
+const T = k => (I18N[lang] && I18N[lang][k] !== undefined) ? I18N[lang][k] : I18N.bn[k];
+function applyLang() {
+  document.documentElement.lang = lang;
+  document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = T(el.dataset.i18n); });
+  document.querySelectorAll('[data-i18n-html]').forEach(el => { el.innerHTML = T(el.dataset.i18nHtml); });
+  document.getElementById('langBtn').textContent = lang === 'en' ? 'বাংলা' : 'English';
+  document.querySelectorAll('iframe').forEach(f => {
+    try { f.contentWindow.postMessage({ type: 'setLang', lang }, '*'); } catch (e) {}
+  });
+}
+function setLang(l) { lang = (l === 'bn') ? 'bn' : 'en'; applyLang(); }
+document.getElementById('langBtn').addEventListener('click', () => setLang(lang === 'en' ? 'bn' : 'en'));
+document.querySelectorAll('iframe').forEach(f => {
+  f.addEventListener('load', () => {
+    try { f.contentWindow.postMessage({ type: 'setLang', lang }, '*'); } catch (e) {}
+  });
+});
+</script>
 </body>
 </html>

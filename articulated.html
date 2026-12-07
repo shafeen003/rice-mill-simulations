@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="bn">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>অটো রাইস মিল — রোবটিক ইনভেন্টরি সিমুলেশন</title>
+<title data-i18n="docTitle">Auto Rice Mill — Robotic Inventory Simulation</title>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -23,6 +23,7 @@
   #playBtn { background: #22c55e; color: #06210f; }
   #playBtn.paused { background: #f59e0b; color: #231303; }
   #resetBtn { background: #ef4444; color: #fff; }
+  #langBtn { background: #ffd166; color: #231303; }
   .speed-btn { background: #26435c; color: #dbeafe; }
   .speed-btn.active { background: #ffd166; color: #231303; }
   .speed-wrap { display: flex; align-items: center; gap: 8px; background: #1a3248; padding: 7px 12px; border-radius: 8px; }
@@ -43,50 +44,51 @@
 </head>
 <body>
 <header>
-  <h1>🏭 অটো রাইস মিল — রোবটিক ইনভেন্টরি সিমুলেশন</h1>
-  <p>রুম: ১০০ ফুট × ৬০ ফুট × ৪০ ফুট &nbsp;•&nbsp; বস্তা: ৫০ কেজি, খোলা ফ্লোরে ২৫–৩০টি উঁচু স্তূপ &nbsp;•&nbsp; রোবট ১ → কনভেয়র → রোবট ২ → খোলা ট্রাক (২০০ বস্তা/ট্রাক) — সম্পূর্ণ স্বয়ংক্রিয়, কোনো মানুষ নেই</p>
+  <h1 data-i18n="h1">🏭 Auto Rice Mill — Robotic Inventory Simulation</h1>
+  <p data-i18n="subtitle">Room: 100 ft × 60 ft × 40 ft &nbsp;•&nbsp; Sacks: 50 kg, open floor, stacks 25–30 high &nbsp;•&nbsp; Robot 1 → conveyor → Robot 2 → open truck (200 sacks/truck) — fully automatic, no people</p>
 </header>
 
 <!-- ড্যাশবোর্ড -->
 <div class="dashboard">
-  <div class="card"><div class="label">বস্তা লোড হয়েছে</div><div class="value" id="loadedCount">০</div><div class="sub">মোট (সব ট্রাক মিলিয়ে)</div></div>
-  <div class="card"><div class="label">বর্তমান ট্রাক ভরেছে</div><div class="value" id="truckFill">০ / ২০০</div><div class="sub">ট্রাক নম্বর: <span id="truckNo">১</span></div></div>
-  <div class="card"><div class="label">সময় (সিমুলেটেড)</div><div class="value" id="elapsed">০০:০০:০০</div><div class="sub">শিফটের সময়</div></div>
-  <div class="card"><div class="label">বস্তা / ঘণ্টা</div><div class="value" id="rate">২৪০</div><div class="sub">কার্যকর হার</div></div>
-  <div class="card"><div class="label">ট্রাক / দিন (১০ ঘণ্টা)</div><div class="value" id="trucksPerDay">১২</div><div class="sub">আনুমানিক</div></div>
-  <div class="card"><div class="label">গুদামে মজুদ</div><div class="value" id="stock">৬৭২</div><div class="sub">বস্তা (দৃশ্যমান স্তূপে)</div></div>
-  <div class="card status-card"><div class="label">বর্তমান অবস্থা</div><div class="value" id="status">রোবট ১: স্তূপ থেকে বস্তা তুলছে • রোবট ২: অপেক্ষা করছে</div></div>
+  <div class="card"><div class="label" data-i18n="cardLoaded">Sacks loaded</div><div class="value" id="loadedCount">0</div><div class="sub" data-i18n="cardLoadedSub">Total (all trucks)</div></div>
+  <div class="card"><div class="label" data-i18n="cardTruck">Current truck filled</div><div class="value" id="truckFill">0 / 200</div><div class="sub"><span data-i18n="truckNoLabel">Truck no.:</span> <span id="truckNo">1</span></div></div>
+  <div class="card"><div class="label" data-i18n="cardTime">Time (simulated)</div><div class="value" id="elapsed">00:00:00</div><div class="sub" data-i18n="cardTimeSub">Shift time</div></div>
+  <div class="card"><div class="label" data-i18n="cardRate">Sacks / hour</div><div class="value" id="rate">240</div><div class="sub" data-i18n="cardRateSub">Working rate</div></div>
+  <div class="card"><div class="label" data-i18n="cardPerDay">Trucks / day (10 hours)</div><div class="value" id="trucksPerDay">12</div><div class="sub" data-i18n="cardPerDaySub">Estimate</div></div>
+  <div class="card"><div class="label" data-i18n="cardStock">Stock in warehouse</div><div class="value" id="stock">672</div><div class="sub" data-i18n="cardStockSub">Sacks (in visible piles)</div></div>
+  <div class="card status-card"><div class="label" data-i18n="cardStatus">Current status</div><div class="value" id="status">Robot 1: Moving above the pile • Robot 2: Waiting</div></div>
 </div>
 
 <!-- কন্ট্রোল -->
 <div class="controls">
-  <button id="playBtn">⏸ থামাও</button>
-  <button id="resetBtn">↺ রিসেট</button>
+  <button id="playBtn">⏸ Pause</button>
+  <button id="resetBtn" data-i18n="reset">↺ Reset</button>
+  <button id="langBtn">বাংলা</button>
   <div class="speed-wrap">
-    <span>গতি:</span>
+    <span data-i18n="speed">Speed:</span>
     <input type="range" id="speedSlider" min="0.5" max="4" step="0.5" value="1">
-    <b id="speedLabel">১×</b>
+    <b id="speedLabel">1×</b>
   </div>
-  <button class="speed-btn" data-speed="0.5">০.৫×</button>
-  <button class="speed-btn active" data-speed="1">১×</button>
-  <button class="speed-btn" data-speed="2">২×</button>
-  <button class="speed-btn" data-speed="4">৪×</button>
+  <button class="speed-btn" data-speed="0.5">0.5×</button>
+  <button class="speed-btn active" data-speed="1">1×</button>
+  <button class="speed-btn" data-speed="2">2×</button>
+  <button class="speed-btn" data-speed="4">4×</button>
 </div>
 
-<p class="assumption">
-  <b>সময়ের ধারণা:</b> পাইপলাইনে প্রতি বস্তায় <b>১৫ সেকেন্ড</b> (রোবট ১-এর চক্র ≈ ১৫ সে., কনভেয়র যাত্রা ও রোবট ২ একই সময়ে চলে, তাই বোতল-ঘাড় ১৫ সে./বস্তা)।
-  ১ ট্রাক (২০০ বস্তা) ≈ <b>৫০ মিনিট</b>। ১০ ঘণ্টা শিফটে ≈ <b>১২ ট্রাক/দিন</b> (ট্রাক বদলাতে ১০ মিনিট ধরলে ≈ ১০ ট্রাক/দিন)।
-  অ্যানিমেশন ১× গতিতে এক চক্র ≈ ৬ সেকেন্ডে দেখায়, কিন্তু ড্যাশবোর্ডের ঘড়ি বাস্তব প্রক্রিয়ার সময় (১৫ সে./বস্তা) ধরে চলে।
+<p class="assumption" data-i18n-html="assumption">
+  <b>About the time:</b> Each sack takes <b>15 seconds</b> in the pipeline (Robot 1 cycle is about 15 sec; the conveyor trip and Robot 2 run at the same time, so the bottleneck is 15 sec/sack).
+  1 truck (200 sacks) is about <b>50 minutes</b>. In a 10-hour shift that is about <b>12 trucks/day</b> (about 10 trucks/day if a truck change takes 10 minutes).
+  At 1× speed the animation shows one cycle in about 6 seconds, but the dashboard clock follows the real process time (15 sec/sack).
 </p>
 
 <div id="scene-container"></div>
 
 <div class="legend">
-  <span class="dot" style="background:#d4b57a"></span> চালের বস্তা (৫০ কেজি, পাটের রং)
-  &nbsp; <span class="dot" style="background:#ff7b54"></span> রোবট ১ — স্তূপ থেকে কনভেয়রে
-  &nbsp; <span class="dot" style="background:#38bdf8"></span> রোবট ২ — কনভেয়র থেকে ট্রাকে
-  &nbsp; <span class="dot" style="background:#334155"></span> কনভেয়র বেল্ট (ঘরের ভেতর দিয়ে দরজা পর্যন্ত)
-  <br>মাউস দিয়ে ঘোরাও: বাম ক্লিক + টানো = ঘোরানো &nbsp;•&nbsp; স্ক্রল = জুম &nbsp;•&nbsp; ডান ক্লিক + টানো = সরানো
+  <span class="dot" style="background:#d4b57a"></span> <span data-i18n="legendSack">Rice sack (50 kg, jute colour)</span>
+  &nbsp; <span class="dot" style="background:#ff7b54"></span> <span data-i18n="legendR1">Robot 1 — pile to conveyor</span>
+  &nbsp; <span class="dot" style="background:#38bdf8"></span> <span data-i18n="legendR2">Robot 2 — conveyor to truck</span>
+  &nbsp; <span class="dot" style="background:#334155"></span> <span data-i18n="legendConv">Conveyor belt (through the room to the door)</span>
+  <br><span data-i18n="legendMouse">Move with the mouse: left click + drag = rotate • scroll = zoom • right click + drag = move</span>
 </div>
 
 <script type="module">
@@ -102,8 +104,107 @@ const CYCLE_SEC = 15;            // প্রতি বস্তায় বা
 const ANIM_CYCLE = 5.8;          // অ্যানিমেশনে এক চক্রের সময় (সেকেন্ড, ১× গতিতে)
 const TIME_SCALE = CYCLE_SEC / ANIM_CYCLE; // সিমুলেটেড ঘড়ি এগোনোর গুণক
 
-// ============ বাংলা সংখ্যা ============
-const bn = n => String(n).replace(/\d/g, d => '০১২৩৪৫৬৭৮৯'[+d]);
+
+// ============ Language: English is the default, one click switches to Bengali ============
+let lang = 'en';
+let r1Wait = false;
+const I18N = {
+  en: {
+    docTitle: 'Auto Rice Mill — Robotic Inventory Simulation',
+    h1: '🏭 Auto Rice Mill — Robotic Inventory Simulation',
+    subtitle: 'Room: 100 ft × 60 ft × 40 ft • Sacks: 50 kg, open floor, stacks 25–30 high • Robot 1 → conveyor → Robot 2 → open truck (200 sacks/truck) — fully automatic, no people',
+    cardLoaded: 'Sacks loaded',
+    cardLoadedSub: 'Total (all trucks)',
+    cardTruck: 'Current truck filled',
+    truckNoLabel: 'Truck no.:',
+    cardTime: 'Time (simulated)',
+    cardTimeSub: 'Shift time',
+    cardRate: 'Sacks / hour',
+    cardRateSub: 'Working rate',
+    cardPerDay: 'Trucks / day (10 hours)',
+    cardPerDaySub: 'Estimate',
+    cardStock: 'Stock in warehouse',
+    cardStockSub: 'Sacks (in visible piles)',
+    cardStatus: 'Current status',
+    speed: 'Speed:',
+    pause: '⏸ Pause',
+    play: '▶ Play',
+    reset: '↺ Reset',
+    robot1: 'Robot 1',
+    robot2: 'Robot 2',
+    waitConv: 'Waiting for the conveyor to clear',
+    legendSack: 'Rice sack (50 kg, jute colour)',
+    legendR1: 'Robot 1 — pile to conveyor',
+    legendR2: 'Robot 2 — conveyor to truck',
+    legendConv: 'Conveyor belt (through the room to the door)',
+    legendMouse: 'Move with the mouse: left click + drag = rotate • scroll = zoom • right click + drag = move',
+    assumption: '<b>About the time:</b> Each sack takes <b>15 seconds</b> in the pipeline (Robot 1 cycle is about 15 sec; the conveyor trip and Robot 2 run at the same time, so the bottleneck is 15 sec/sack). 1 truck (200 sacks) is about <b>50 minutes</b>. In a 10-hour shift that is about <b>12 trucks/day</b> (about 10 trucks/day if a truck change takes 10 minutes). At 1× speed the animation shows one cycle in about 6 seconds, but the dashboard clock follows the real process time (15 sec/sack).',
+    lblWarehouse: 'Warehouse — sack piles',
+    lblR1: 'Robot 1',
+    lblConv: 'Conveyor belt',
+    lblR2: 'Robot 2',
+    lblTruck: 'Truck — loading bay'
+  },
+  bn: {
+    docTitle: 'অটো রাইস মিল — রোবটিক ইনভেন্টরি সিমুলেশন',
+    h1: '🏭 অটো রাইস মিল — রোবটিক ইনভেন্টরি সিমুলেশন',
+    subtitle: 'রুম: ১০০ ফুট × ৬০ ফুট × ৪০ ফুট • বস্তা: ৫০ কেজি, খোলা ফ্লোরে ২৫–৩০টি উঁচু স্তূপ • রোবট ১ → কনভেয়র → রোবট ২ → খোলা ট্রাক (২০০ বস্তা/ট্রাক) — সম্পূর্ণ স্বয়ংক্রিয়, কোনো মানুষ নেই',
+    cardLoaded: 'বস্তা লোড হয়েছে',
+    cardLoadedSub: 'মোট (সব ট্রাক মিলিয়ে)',
+    cardTruck: 'বর্তমান ট্রাক ভরেছে',
+    truckNoLabel: 'ট্রাক নম্বর:',
+    cardTime: 'সময় (সিমুলেটেড)',
+    cardTimeSub: 'শিফটের সময়',
+    cardRate: 'বস্তা / ঘণ্টা',
+    cardRateSub: 'কার্যকর হার',
+    cardPerDay: 'ট্রাক / দিন (১০ ঘণ্টা)',
+    cardPerDaySub: 'আনুমানিক',
+    cardStock: 'গুদামে মজুদ',
+    cardStockSub: 'বস্তা (দৃশ্যমান স্তূপে)',
+    cardStatus: 'বর্তমান অবস্থা',
+    speed: 'গতি:',
+    pause: '⏸ থামাও',
+    play: '▶ চালাও',
+    reset: '↺ রিসেট',
+    robot1: 'রোবট ১',
+    robot2: 'রোবট ২',
+    waitConv: 'কনভেয়র খালি হওয়ার অপেক্ষায়',
+    legendSack: 'চালের বস্তা (৫০ কেজি, পাটের রং)',
+    legendR1: 'রোবট ১ — স্তূপ থেকে কনভেয়রে',
+    legendR2: 'রোবট ২ — কনভেয়র থেকে ট্রাকে',
+    legendConv: 'কনভেয়র বেল্ট (ঘরের ভেতর দিয়ে দরজা পর্যন্ত)',
+    legendMouse: 'মাউস দিয়ে ঘোরাও: বাম ক্লিক + টানো = ঘোরানো • স্ক্রল = জুম • ডান ক্লিক + টানো = সরানো',
+    assumption: '<b>সময়ের ধারণা:</b> পাইপলাইনে প্রতি বস্তায় <b>১৫ সেকেন্ড</b> (রোবট ১-এর চক্র ≈ ১৫ সে., কনভেয়র যাত্রা ও রোবট ২ একই সময়ে চলে, তাই বোতল-ঘাড় ১৫ সে./বস্তা)। ১ ট্রাক (২০০ বস্তা) ≈ <b>৫০ মিনিট</b>। ১০ ঘণ্টা শিফটে ≈ <b>১২ ট্রাক/দিন</b> (ট্রাক বদলাতে ১০ মিনিট ধরলে ≈ ১০ ট্রাক/দিন)। অ্যানিমেশন ১× গতিতে এক চক্র ≈ ৬ সেকেন্ডে দেখায়, কিন্তু ড্যাশবোর্ডের ঘড়ি বাস্তব প্রক্রিয়ার সময় (১৫ সে./বস্তা) ধরে চলে।',
+    lblWarehouse: 'গুদাম — বস্তার স্তূপ',
+    lblR1: 'রোবট ১',
+    lblConv: 'কনভেয়র বেল্ট',
+    lblR2: 'রোবট ২',
+    lblTruck: 'ট্রাক — লোডিং বে'
+  }
+};
+const T = k => (I18N[lang] && I18N[lang][k] !== undefined) ? I18N[lang][k] : I18N.bn[k];
+// Robot phase names stay Bengali in the phase tables; English names live here
+const PH_EN = {
+  'স্তূপের উপরে যাচ্ছে': 'Moving above the pile',
+  'বস্তা ধরতে নামছে': 'Going down to pick up the sack',
+  'বস্তা ধরছে': 'Picking up the sack',
+  'বস্তা তুলে উঠছে': 'Lifting the sack up',
+  'কনভেয়রের দিকে ঘুরছে': 'Turning to the conveyor',
+  'কনভেয়রে নামছে': 'Going down to the conveyor',
+  'কনভেয়রে ছাড়ছে': 'Dropping it on the conveyor',
+  'আগের জায়গায় ফিরছে': 'Going back to the start',
+  'কনভেয়রের শেষে যাচ্ছে': 'Moving to the end of the conveyor',
+  'ট্রাকের দিকে যাচ্ছে': 'Moving to the truck',
+  'ট্রাকে নামছে': 'Going down to the truck',
+  'ট্রাকে সাজিয়ে রাখছে': 'Placing it in the truck',
+  'অপেক্ষা করছে': 'Waiting',
+  'ট্রাক ভরে গেছে — নতুন ট্রাক আসছে': 'Truck is full — new truck coming',
+  'নতুন ট্রাক প্রস্তুত': 'New truck ready'
+};
+const phName = s => lang === 'bn' ? s : (PH_EN[s] || s);
+
+// ============ বাংলা সংখ্যা (ভাষা অনুযায়ী সংখ্যা বদলায়) ============
+const bn = n => { const s = String(n); return lang === 'bn' ? s.replace(/\d/g, d => '০১২৩৪৫৬৭৮৯'[+d]) : s; };
 const fmtTime = s => {
   const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), ss = Math.floor(s % 60);
   return bn(String(h).padStart(2,'0')) + ':' + bn(String(m).padStart(2,'0')) + ':' + bn(String(ss).padStart(2,'0'));
@@ -167,21 +268,34 @@ const bayMark = new THREE.Mesh(new THREE.PlaneGeometry(24, 12), new THREE.MeshSt
 bayMark.rotation.x = -Math.PI/2; bayMark.position.set(62, 0.02, 0); scene.add(bayMark);
 
 // ============ বাংলা লেবেল (স্প্রাইট) ============
-function makeLabel(text, x, y, z, scale = 1) {
+const sceneLabels = [];
+function drawLabel(ctx, text) {
+  ctx.clearRect(0, 0, 512, 128);
+  ctx.fillStyle = 'rgba(15,30,46,0.85)'; ctx.beginPath(); ctx.roundRect(6, 14, 500, 100, 20); ctx.fill();
+  ctx.fillStyle = '#ffd166'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+  let fs = 52;
+  ctx.font = 'bold ' + fs + 'px "Noto Sans Bengali", sans-serif';
+  while (ctx.measureText(text).width > 470 && fs > 28) { fs -= 4; ctx.font = 'bold ' + fs + 'px "Noto Sans Bengali", sans-serif'; }
+  ctx.fillText(text, 256, 66);
+}
+function makeLabel(key, x, y, z, scale = 1) {
   const c = document.createElement('canvas'); c.width = 512; c.height = 128;
   const ctx = c.getContext('2d');
-  ctx.fillStyle = 'rgba(15,30,46,0.85)'; ctx.beginPath(); ctx.roundRect(6, 14, 500, 100, 20); ctx.fill();
-  ctx.fillStyle = '#ffd166'; ctx.font = 'bold 52px "Noto Sans Bengali", sans-serif';
-  ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(text, 256, 66);
+  drawLabel(ctx, T(key));
   const tex = new THREE.CanvasTexture(c);
   const spr = new THREE.Sprite(new THREE.SpriteMaterial({ map: tex, transparent: true }));
-  spr.scale.set(14 * scale, 3.5 * scale, 1); spr.position.set(x, y, z); scene.add(spr); return spr;
+  spr.scale.set(14 * scale, 3.5 * scale, 1); spr.position.set(x, y, z); scene.add(spr);
+  sceneLabels.push({ key, ctx, tex });
+  return spr;
 }
-makeLabel('গুদাম — বস্তার স্তূপ', -12, 20, -18);
-makeLabel('রোবট ১', -23, 12, -9);
-makeLabel('কনভেয়র বেল্ট', 12, 7, 0);
-makeLabel('রোবট ২', 48, 13, 6);
-makeLabel('ট্রাক — লোডিং বে', 64, 13, 0);
+function redrawLabels() {
+  for (const l of sceneLabels) { drawLabel(l.ctx, T(l.key)); l.tex.needsUpdate = true; }
+}
+makeLabel('lblWarehouse', -12, 20, -18);
+makeLabel('lblR1', -23, 12, -9);
+makeLabel('lblConv', 12, 7, 0);
+makeLabel('lblR2', 48, 13, 6);
+makeLabel('lblTruck', 64, 13, 0);
 
 // ============ বস্তার স্তূপ (InstancedMesh — ৬ স্তূপ × ২৮ স্তর × ৪ = ৬৭২ বস্তা) ============
 const pileCenters = [
@@ -365,12 +479,12 @@ function createRobot(name, bx, bz, colorHex, L1 = 9, L2 = 8) {
     currentTarget: new THREE.Vector3(bx + 6, 9, bz),
     homeTarget: new THREE.Vector3(bx + 5, 9, bz),
     phase: 0, phaseTime: 0, phaseDur: 1, fromTarget: new THREE.Vector3(), toTarget: new THREE.Vector3(),
-    status: 'প্রস্তুত', gripClosed: false,
+    status: 'Ready', gripClosed: false,
   };
   return robot;
 }
-const robot1 = createRobot('রোবট ১', -23, -9, 0xff7b54);
-const robot2 = createRobot('রোবট ২', 48, 6, 0x38bdf8);
+const robot1 = createRobot('Robot 1', -23, -9, 0xff7b54);
+const robot2 = createRobot('Robot 2', 48, 6, 0x38bdf8);
 // রোবট ২ রেলের উপর চলে (ট্রাকের পাশ দিয়ে)
 const rail = new THREE.Mesh(new THREE.BoxGeometry(26, 0.4, 2), new THREE.MeshStandardMaterial({ color: 0x475569 }));
 rail.position.set(60, 0.2, 6); scene.add(rail);
@@ -405,7 +519,7 @@ let playing = true, speed = 1;
 let loadedCount = 0, truckCount = 0, simTime = 0;
 let truckChangeTimer = 0; // ট্রাক বদলের বিরতি
 let robot2Waiting = true;
-let status1 = 'স্তূপ থেকে বস্তা তুলছে', status2 = 'অপেক্ষা করছে';
+let status1 = phName('স্তূপ থেকে বস্তা তুলছে'), status2 = phName('অপেক্ষা করছে');
 
 // --- রোবট ১: পর্যায়ক্রম ---
 const R1_PHASES = [
@@ -435,10 +549,11 @@ function r1TargetForPhase(phase) {
   }
 }
 function startR1Phase(p) {
+  r1Wait = false;
   robot1.phase = p; robot1.phaseTime = 0; robot1.phaseDur = R1_PHASES[p].dur;
   robot1.fromTarget.copy(robot1.currentTarget);
   robot1.toTarget.copy(r1TargetForPhase(p));
-  status1 = R1_PHASES[p].name;
+  status1 = phName(R1_PHASES[p].name);
 }
 function r1PhaseDone() {
   const p = robot1.phase;
@@ -466,7 +581,7 @@ function r1PhaseDone() {
   }
   const next = (p + 1) % R1_PHASES.length;
   // কনভেয়রের শুরু ভরা থাকলে রোবট ১ একটু অপেক্ষা করবে
-  if (next === 5 && convSacks.some(s => s.x < CONV_START_X + 10)) { robot1.phaseTime = 0; robot1.phaseDur = 0.6; status1 = 'কনভেয়র খালি হওয়ার অপেক্ষায়'; return; }
+  if (next === 5 && convSacks.some(s => s.x < CONV_START_X + 10)) { robot1.phaseTime = 0; robot1.phaseDur = 0.6; r1Wait = true; status1 = T('waitConv'); return; }
   startR1Phase(next);
 }
 
@@ -501,7 +616,7 @@ function startR2Phase(p) {
   robot2.phase = p; robot2.phaseTime = 0; robot2.phaseDur = R2_PHASES[p].dur;
   robot2.fromTarget.copy(robot2.currentTarget);
   robot2.toTarget.copy(r2TargetForPhase(p));
-  status2 = R2_PHASES[p].name;
+  status2 = phName(R2_PHASES[p].name);
   if (p === 4) robot2RailTargetX = Math.max(48, Math.min(68, truckSlotPos(r2Slot).x - 5));
   if (p === 7) robot2RailTargetX = 48;
 }
@@ -518,7 +633,7 @@ function r2PhaseDone() {
     loadedCount++; r2Slot++;
     if (r2Slot >= TRUCK_CAP) { // ট্রাক ভরে গেল
       truckCount++; truckChangeTimer = 3; // ৩ সেকেন্ড বিরতি — নতুন ট্রাক
-      status2 = 'ট্রাক ভরে গেছে — নতুন ট্রাক আসছে';
+      status2 = phName('ট্রাক ভরে গেছে — নতুন ট্রাক আসছে');
     }
   }
   if (p === 7) { robot2Waiting = true; return; }
@@ -535,14 +650,14 @@ function updateDashboard() {
   el('rate').textContent = bn(Math.round(3600 / CYCLE_SEC));
   el('trucksPerDay').textContent = bn(Math.round(10 * 3600 / (TRUCK_CAP * CYCLE_SEC)));
   el('stock').textContent = bn(totalStock());
-  el('status').textContent = 'রোবট ১: ' + status1 + ' • রোবট ২: ' + status2;
+  el('status').textContent = T('robot1') + ': ' + status1 + ' • ' + T('robot2') + ': ' + status2;
 }
 
 // ============ কন্ট্রোল ============
 const playBtn = el('playBtn'), speedSlider = el('speedSlider'), speedLabel = el('speedLabel');
 playBtn.addEventListener('click', () => {
   playing = !playing;
-  playBtn.textContent = playing ? '⏸ থামাও' : '▶ চালাও';
+  playBtn.textContent = playing ? T('pause') : T('play');
   playBtn.classList.toggle('paused', !playing);
 });
 function setSpeed(v) {
@@ -566,6 +681,24 @@ function resetSimulation() {
   robot2.baseGroup.position.set(48, 0, 6); robot2RailTargetX = 48;
   robot2Waiting = true; startR1Phase(0); updateDashboard();
 }
+
+
+// ============ Language switch (own button + postMessage from parent page) ============
+function applyLang() {
+  document.documentElement.lang = lang;
+  document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = T(el.dataset.i18n); });
+  document.querySelectorAll('[data-i18n-html]').forEach(el => { el.innerHTML = T(el.dataset.i18nHtml); });
+  document.querySelectorAll('.speed-btn').forEach(b => { b.textContent = bn(b.dataset.speed) + '×'; });
+  playBtn.textContent = playing ? T('pause') : T('play');
+  const lb = document.getElementById('langBtn'); if (lb) lb.textContent = lang === 'en' ? 'বাংলা' : 'English';
+  status1 = r1Wait ? T('waitConv') : phName(R1_PHASES[robot1.phase].name);
+  status2 = phName(R2_PHASES[robot2.phase].name);
+  redrawLabels();
+  updateDashboard();
+}
+function setLang(l) { lang = (l === 'bn') ? 'bn' : 'en'; applyLang(); }
+document.getElementById('langBtn').addEventListener('click', () => setLang(lang === 'en' ? 'bn' : 'en'));
+window.addEventListener('message', e => { if (e.data && e.data.type === 'setLang') setLang(e.data.lang); });
 
 // ============ অ্যানিমেশন লুপ ============
 const clock = new THREE.Clock();
@@ -621,7 +754,7 @@ function animate() {
   // --- ট্রাক বদল ---
   if (truckChangeTimer > 0) {
     truckChangeTimer -= sdt;
-    if (truckChangeTimer <= 0) { clearTruck(); r2Slot = 0; status2 = 'নতুন ট্রাক প্রস্তুত'; }
+    if (truckChangeTimer <= 0) { clearTruck(); r2Slot = 0; status2 = phName('নতুন ট্রাক প্রস্তুত'); }
   }
 
   updateDashboard();

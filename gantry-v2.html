@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="bn">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>গ্যান্ট্রি ট্রাক লোডার — থ্রিডি সিমুলেশন v2 (বিস্তারিত)</title>
+<title data-i18n="docTitle">Gantry Truck Loader — 3D Simulation v2 (detailed)</title>
 <style>
   * { box-sizing: border-box; }
   body { margin: 0; font-family: "Noto Sans Bengali", "Hind Siliguri", system-ui, sans-serif; background: #101418; color: #eef2f5; }
@@ -48,67 +48,68 @@
 </head>
 <body>
 <header>
-  <h1>গ্যান্ট্রি ট্রাক লোডার — থ্রিডি সিমুলেশন v2 (বিস্তারিত)</h1>
-  <p>প্রোটোটাইপ ডিজাইন v2 — অটো-স্টার্ট ফিক্সড-সাইকেল | ক্যামেরা / স্ক্যানার নেই | বে ১২ × ৬ মি | ট্রাক ভেতরে ৫.৫ × ২.৩ মি | বস্তা ৫০ কেজি | ২০০ বস্তা / ট্রাক | v1-এর চেয়ে বিস্তারিত মডেল</p>
+  <h1 data-i18n="h1">Gantry Truck Loader — 3D Simulation v2 (detailed)</h1>
+  <p data-i18n="subtitle">Prototype design v2 — auto-start fixed cycle | No camera / scanner | Bay 12 × 6 m | Truck inside 5.5 × 2.3 m | Sack 50 kg | 200 sacks / truck | More detailed model than v1</p>
 </header>
 <div id="wrap">
   <div id="scene-box">
-    <div id="hud">অবস্থা: <span id="hudStatus">ট্রাক আসেনি</span><br>
-    ধাপ: <span id="hudStep">অপেক্ষা</span><br>
-    ফ্রেম X: <span id="hudX">০.৩</span> মি &nbsp;•&nbsp; ট্রলি Y: <span id="hudY">০</span> মি &nbsp;•&nbsp; হোইস্ট: <span id="hudZ">উপরে</span></div>
+    <div id="hud"><span data-i18n="hudStatusLabel">Status:</span> <span id="hudStatus">No truck</span><br>
+    <span data-i18n="hudStepLabel">Step:</span> <span id="hudStep">Waiting</span><br>
+    <span data-i18n="hudXLabel">Frame X:</span> <span id="hudX">0.3</span> <span data-i18n="unitM">m</span> &nbsp;•&nbsp; <span data-i18n="hudYLabel">Trolley Y:</span> <span id="hudY">0</span> <span data-i18n="unitM">m</span> &nbsp;•&nbsp; <span data-i18n="hudZLabel">Hoist:</span> <span id="hudZ">Up</span></div>
   </div>
   <aside>
     <div class="card">
-      <div id="beacon">ট্রাক আসেনি — লোডিং বন্ধ</div>
-      <h2>ড্যাশবোর্ড</h2>
-      <div class="row"><span>বস্তা লোড হয়েছে (মোট)</span><b id="dTotal">০</b></div>
-      <div class="row"><span>বর্তমান ট্রাক ভরেছে</span><b><span id="dCount">০</span> / ২০০</b></div>
-      <div class="row"><span>সময় (সিমুলেটেড)</span><b id="dTime">০০:০০:০০</b></div>
-      <div class="row"><span>বস্তা / ঘণ্টা</span><b>৭২</b></div>
-      <div class="row"><span>ট্রাক / দিন (৮ ঘণ্টা)</span><b>≈ ২.৫</b></div>
-      <div class="row"><span>এক ট্রাকের সময়</span><b>≈ ২ ঘণ্টা ৪৭ মিনিট</b></div>
-      <div class="row"><span>প্রতি বস্তা (বাস্তব)</span><b>৫০ সেকেন্ড</b></div>
+      <div id="beacon" data-i18n="beaconIdle">No truck — loading stopped</div>
+      <h2 data-i18n="dashTitle">Dashboard</h2>
+      <div class="row"><span data-i18n="rowTotal">Sacks loaded (total)</span><b id="dTotal">0</b></div>
+      <div class="row"><span data-i18n="rowTruck">Current truck filled</span><b><span id="dCount">0</span> / <span data-i18n="cap200">200</span></b></div>
+      <div class="row"><span data-i18n="rowTime">Time (simulated)</span><b id="dTime">00:00:00</b></div>
+      <div class="row"><span data-i18n="rowRate">Sacks / hour</span><b data-i18n="rate72">72</b></div>
+      <div class="row"><span data-i18n="rowPerDay">Trucks / day (8 hours)</span><b data-i18n="perDay">≈ 2.5</b></div>
+      <div class="row"><span data-i18n="rowTruckTime">Time for one truck</span><b data-i18n="truckTime">≈ 2 hours 47 minutes</b></div>
+      <div class="row"><span data-i18n="rowPerSack">Per sack (real)</span><b data-i18n="perSack">50 seconds</b></div>
     </div>
     <div class="card">
-      <h2>অক্ষের অবস্থান (মিমি) ও ধাপ</h2>
-      <div class="row"><span>X — ফ্রেম (সামনে-পেছনে)</span><b class="xyz" id="pX">৩০০</b></div>
-      <div class="row"><span>Y — ট্রলি (ডানে-বামে)</span><b class="xyz" id="pY">০</b></div>
-      <div class="row"><span>Z — হোইস্ট উচ্চতা</span><b class="xyz" id="pZ">৩৫০০</b></div>
-      <div class="row"><span>বর্তমান ধাপ</span><b id="pStep">অপেক্ষা</b></div>
+      <h2 data-i18n="xyzTitle">Axis positions (mm) and step</h2>
+      <div class="row"><span data-i18n="rowX">X — frame (front-back)</span><b class="xyz" id="pX">300</b></div>
+      <div class="row"><span data-i18n="rowY">Y — trolley (left-right)</span><b class="xyz" id="pY">0</b></div>
+      <div class="row"><span data-i18n="rowZ">Z — hoist height</span><b class="xyz" id="pZ">3500</b></div>
+      <div class="row"><span data-i18n="rowStep">Current step</span><b id="pStep">Waiting</b></div>
       <div class="bar"><div id="pBar"></div></div>
-      <p class="note">X ০–৫,৮০০ মিমি • Y ±১,১৫০ মিমি • Z হোইস্টের গ্রিপারের উচ্চতা মেঝে থেকে।</p>
+      <p class="note" data-i18n="xyzNote">X 0–5,800 mm • Y ±1,150 mm • Z is the gripper height above the floor.</p>
     </div>
     <div class="card">
-      <h2>নিয়ন্ত্রণ</h2>
-      <button id="btnTruck">🚛 Truck এসেছে</button>
-      <button id="btnPlay" class="secondary">⏸ বিরতি</button>
-      <button id="btnReset" class="secondary">↺ রিসেট</button><br>
-      <button id="btnSupply" class="secondary">বস্তা সরবরাহ: চালু</button><br>
-      গতি: <input type="range" id="speed" min="0.5" max="4" step="0.5" value="1">
+      <h2 data-i18n="ctrlTitle">Controls</h2>
+      <button id="btnTruck">🚛 Truck arrived</button>
+      <button id="btnPlay" class="secondary">⏸ Pause</button>
+      <button id="btnReset" class="secondary" data-i18n="reset">↺ Reset</button><br>
+      <button id="btnSupply" class="secondary">Sack supply: On</button><br>
+      <button id="langBtn" class="secondary">বাংলা</button><br>
+      <span data-i18n="speed">Speed:</span> <input type="range" id="speed" min="0.5" max="4" step="0.5" value="1">
       <div>
-        <button class="spd secondary" data-s="0.5">০.৫×</button>
-        <button class="spd active" data-s="1">১×</button>
-        <button class="spd secondary" data-s="2">২×</button>
-        <button class="spd secondary" data-s="4">৪×</button>
-        <span id="speedLabel">১×</span>
+        <button class="spd secondary" data-s="0.5">0.5×</button>
+        <button class="spd active" data-s="1">1×</button>
+        <button class="spd secondary" data-s="2">2×</button>
+        <button class="spd secondary" data-s="4">4×</button>
+        <span id="speedLabel">1×</span>
       </div>
-      <p class="note">মাউস দিয়ে ঘোরান / জুম করুন (OrbitControls)। অ্যানিমেশন দ্রুত চললেও উপরের ঘড়ি বাস্তব সময় ধরে চলে — ১ বস্তা = ৫০ সেকেন্ড।</p>
+      <p class="note" data-i18n="noteCtrl">Move / zoom with the mouse (OrbitControls). The animation may run fast, but the clock above follows real time — 1 sack = 50 seconds.</p>
     </div>
     <div class="card">
-      <h2>অটো-স্টার্ট ইন্টারলক</h2>
-      <div><span class="lamp off" id="lampWheel"></span> হুইল-স্টপ লিমিট সুইচ</div>
-      <div><span class="lamp off" id="lampBeam"></span> ফটোইলেকট্রিক বিম (ট্রাক আছে)</div>
-      <div><span class="lamp off" id="lampPos"></span> পজিশন ঠিক (±১০০ মিমি)</div>
-      <div><span class="lamp off" id="lampSack"></span> পিকআপে বস্তা আছে</div>
-      <p class="note">সবুজ হলে তবেই সাইকেল নিজে শুরু হয়। ট্রাক ১০০ মিমি-র বেশি সরে থাকলে লাল বেকন জ্বলবে, সাইকেল শুরু হবে না।</p>
+      <h2 data-i18n="lockTitle">Auto-start interlock</h2>
+      <div><span class="lamp off" id="lampWheel"></span> <span data-i18n="lampWheel">Wheel-stop limit switch</span></div>
+      <div><span class="lamp off" id="lampBeam"></span> <span data-i18n="lampBeam">Photoelectric beam (truck present)</span></div>
+      <div><span class="lamp off" id="lampPos"></span> <span data-i18n="lampPos">Position OK (±100 mm)</span></div>
+      <div><span class="lamp off" id="lampSack"></span> <span data-i18n="lampSack">Sack at pickup</span></div>
+      <p class="note" data-i18n="noteLock">The cycle only starts by itself when all are green. If the truck is more than 100 mm out of place, the red beacon lights up and the cycle will not start.</p>
     </div>
     <div class="card">
-      <h2>বর্তমান অবস্থা</h2>
-      <div id="status">ট্রাকের অপেক্ষায় আছে। "Truck এসেছে" চাপুন।</div>
+      <h2 data-i18n="statusTitle">Current status</h2>
+      <div id="status" data-i18n="statusIdle">Waiting for a truck. Press "Truck arrived".</div>
     </div>
     <div class="card">
-      <h2>v2-এ যা নতুন</h2>
-      <p class="note">৪টি লেগ + ক্রস-ব্রেসিং + বেস প্লেট ও বোল্ট, ISMB বিমের ফ্ল্যাঞ্জ, চাকাসহ ট্রলি, ঘূর্ণায়মান হোইস্ট ড্রাম, হুক, সাইড-ক্ল্যাম্প + নিচের আঙুলসহ গ্রিপার, লেবেলসহ গোলাকার বস্তা, ক্যাব-হেডলাইট-আয়নাসহ ট্রাক, ফ্লোর মার্কিং, গেটসহ ফেন্স, চলন্ত বেল্টের কনভেয়র, ধুলার কণা ও ছায়া। বস্তা পিছলে যাওয়া ও রশি দোলার ফিজিক্স মডেল করা হয়নি — সীমা দেখুন README-তে।</p>
+      <h2 data-i18n="v2Title">New in v2</h2>
+      <p class="note" data-i18n="v2Note">4 legs + cross-bracing + base plates and bolts, ISMB beam flanges, trolley with wheels, rotating hoist drum, hook, gripper with side-clamp + bottom fingers, rounded sacks with labels, truck with cab, headlights and mirrors, floor markings, fence with gate, conveyor with moving belt, dust particles and shadows. Sack slipping and rope sway are not modelled — see the limits in the README.</p>
     </div>
   </aside>
 </div>
@@ -119,13 +120,150 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 
 // ---------- Bengali numerals ----------
 const BN = '০১২৩৪৫৬৭৮৯';
-const bn = n => String(n).replace(/\d/g, d => BN[+d]);
+const bn = n => { const s = String(n); return lang === 'bn' ? s.replace(/\d/g, d => BN[+d]) : s; };
 const bnFloat = (n, d=1) => bn(n.toFixed(d));
 function fmtTime(sec) {
   sec = Math.floor(sec);
   const h = Math.floor(sec/3600), m = Math.floor(sec%3600/60), s = sec%60;
   return bn(String(h).padStart(2,'0')) + ':' + bn(String(m).padStart(2,'0')) + ':' + bn(String(s).padStart(2,'0'));
 }
+
+// ---------- Language: English is the default, one click switches to Bengali ----------
+let lang = 'en';
+const I18N = {
+  en: {
+    docTitle: 'Gantry Truck Loader — 3D Simulation v2 (detailed)',
+    h1: 'Gantry Truck Loader — 3D Simulation v2 (detailed)',
+    subtitle: 'Prototype design v2 — auto-start fixed cycle | No camera / scanner | Bay 12 × 6 m | Truck inside 5.5 × 2.3 m | Sack 50 kg | 200 sacks / truck | More detailed model than v1',
+    hudStatusLabel: 'Status:',
+    hudStepLabel: 'Step:',
+    hudXLabel: 'Frame X:',
+    hudYLabel: 'Trolley Y:',
+    hudZLabel: 'Hoist:',
+    unitM: 'm',
+    beaconIdle: 'No truck — loading stopped',
+    dashTitle: 'Dashboard',
+    rowTotal: 'Sacks loaded (total)',
+    rowTruck: 'Current truck filled',
+    cap200: '200',
+    rowTime: 'Time (simulated)',
+    rowRate: 'Sacks / hour',
+    rate72: '72',
+    rowPerDay: 'Trucks / day (8 hours)',
+    perDay: '≈ 2.5',
+    rowTruckTime: 'Time for one truck',
+    truckTime: '≈ 2 hours 47 minutes',
+    rowPerSack: 'Per sack (real)',
+    perSack: '50 seconds',
+    xyzTitle: 'Axis positions (mm) and step',
+    rowX: 'X — frame (front-back)',
+    rowY: 'Y — trolley (left-right)',
+    rowZ: 'Z — hoist height',
+    rowStep: 'Current step',
+    xyzNote: 'X 0–5,800 mm • Y ±1,150 mm • Z is the gripper height above the floor.',
+    ctrlTitle: 'Controls',
+    reset: '↺ Reset',
+    speed: 'Speed:',
+    noteCtrl: 'Move / zoom with the mouse (OrbitControls). The animation may run fast, but the clock above follows real time — 1 sack = 50 seconds.',
+    lockTitle: 'Auto-start interlock',
+    lampWheel: 'Wheel-stop limit switch',
+    lampBeam: 'Photoelectric beam (truck present)',
+    lampPos: 'Position OK (±100 mm)',
+    lampSack: 'Sack at pickup',
+    noteLock: 'The cycle only starts by itself when all are green. If the truck is more than 100 mm out of place, the red beacon lights up and the cycle will not start.',
+    statusTitle: 'Current status',
+    statusIdle: 'Waiting for a truck. Press "Truck arrived".',
+    v2Title: 'New in v2',
+    v2Note: '4 legs + cross-bracing + base plates and bolts, ISMB beam flanges, trolley with wheels, rotating hoist drum, hook, gripper with side-clamp + bottom fingers, rounded sacks with labels, truck with cab, headlights and mirrors, floor markings, fence with gate, conveyor with moving belt, dust particles and shadows. Sack slipping and rope sway are not modelled — see the limits in the README.'
+  },
+  bn: {
+    docTitle: 'গ্যান্ট্রি ট্রাক লোডার — থ্রিডি সিমুলেশন v2 (বিস্তারিত)',
+    h1: 'গ্যান্ট্রি ট্রাক লোডার — থ্রিডি সিমুলেশন v2 (বিস্তারিত)',
+    subtitle: 'প্রোটোটাইপ ডিজাইন v2 — অটো-স্টার্ট ফিক্সড-সাইকেল | ক্যামেরা / স্ক্যানার নেই | বে ১২ × ৬ মি | ট্রাক ভেতরে ৫.৫ × ২.৩ মি | বস্তা ৫০ কেজি | ২০০ বস্তা / ট্রাক | v1-এর চেয়ে বিস্তারিত মডেল',
+    hudStatusLabel: 'অবস্থা:',
+    hudStepLabel: 'ধাপ:',
+    hudXLabel: 'ফ্রেম X:',
+    hudYLabel: 'ট্রলি Y:',
+    hudZLabel: 'হোইস্ট:',
+    unitM: 'মি',
+    beaconIdle: 'ট্রাক আসেনি — লোডিং বন্ধ',
+    dashTitle: 'ড্যাশবোর্ড',
+    rowTotal: 'বস্তা লোড হয়েছে (মোট)',
+    rowTruck: 'বর্তমান ট্রাক ভরেছে',
+    cap200: '২০০',
+    rowTime: 'সময় (সিমুলেটেড)',
+    rowRate: 'বস্তা / ঘণ্টা',
+    rate72: '৭২',
+    rowPerDay: 'ট্রাক / দিন (৮ ঘণ্টা)',
+    perDay: '≈ ২.৫',
+    rowTruckTime: 'এক ট্রাকের সময়',
+    truckTime: '≈ ২ ঘণ্টা ৪৭ মিনিট',
+    rowPerSack: 'প্রতি বস্তা (বাস্তব)',
+    perSack: '৫০ সেকেন্ড',
+    xyzTitle: 'অক্ষের অবস্থান (মিমি) ও ধাপ',
+    rowX: 'X — ফ্রেম (সামনে-পেছনে)',
+    rowY: 'Y — ট্রলি (ডানে-বামে)',
+    rowZ: 'Z — হোইস্ট উচ্চতা',
+    rowStep: 'বর্তমান ধাপ',
+    xyzNote: 'X ০–৫,৮০০ মিমি • Y ±১,১৫০ মিমি • Z হোইস্টের গ্রিপারের উচ্চতা মেঝে থেকে।',
+    ctrlTitle: 'নিয়ন্ত্রণ',
+    reset: '↺ রিসেট',
+    speed: 'গতি:',
+    noteCtrl: 'মাউস দিয়ে ঘোরান / জুম করুন (OrbitControls)। অ্যানিমেশন দ্রুত চললেও উপরের ঘড়ি বাস্তব সময় ধরে চলে — ১ বস্তা = ৫০ সেকেন্ড।',
+    lockTitle: 'অটো-স্টার্ট ইন্টারলক',
+    lampWheel: 'হুইল-স্টপ লিমিট সুইচ',
+    lampBeam: 'ফটোইলেকট্রিক বিম (ট্রাক আছে)',
+    lampPos: 'পজিশন ঠিক (±১০০ মিমি)',
+    lampSack: 'পিকআপে বস্তা আছে',
+    noteLock: 'সবুজ হলে তবেই সাইকেল নিজে শুরু হয়। ট্রাক ১০০ মিমি-র বেশি সরে থাকলে লাল বেকন জ্বলবে, সাইকেল শুরু হবে না।',
+    statusTitle: 'বর্তমান অবস্থা',
+    statusIdle: 'ট্রাকের অপেক্ষায় আছে। "Truck এসেছে" চাপুন।',
+    v2Title: 'v2-এ যা নতুন',
+    v2Note: '৪টি লেগ + ক্রস-ব্রেসিং + বেস প্লেট ও বোল্ট, ISMB বিমের ফ্ল্যাঞ্জ, চাকাসহ ট্রলি, ঘূর্ণায়মান হোইস্ট ড্রাম, হুক, সাইড-ক্ল্যাম্প + নিচের আঙুলসহ গ্রিপার, লেবেলসহ গোলাকার বস্তা, ক্যাব-হেডলাইট-আয়নাসহ ট্রাক, ফ্লোর মার্কিং, গেটসহ ফেন্স, চলন্ত বেল্টের কনভেয়র, ধুলার কণা ও ছায়া। বস্তা পিছলে যাওয়া ও রশি দোলার ফিজিক্স মডেল করা হয়নি — সীমা দেখুন README-তে।'
+  }
+};
+const T = k => (I18N[lang] && I18N[lang][k] !== undefined) ? I18N[lang][k] : I18N.bn[k];
+// Dynamic strings in JS stay Bengali in the code; English lives in this map
+const STR = {
+  'পিকআপে বস্তা নেই — কনভেয়রে বস্তা আসার অপেক্ষায় আছে।': 'No sack at pickup — waiting for a sack on the conveyor.',
+  'পিকআপের দিকে যাচ্ছে — ফ্রেম X-এ চলছে।': 'Going to pickup — frame moving on X.',
+  'হোইস্ট নামছে — বস্তা ধরতে যাচ্ছে।': 'Hoist going down — going to pick up the sack.',
+  'গ্রিপার বন্ধ হচ্ছে — সাইড-ক্ল্যাম্প + নিচের আঙুল বস্তা ধরছে।': 'Gripper closing — side-clamp + bottom fingers holding the sack.',
+  'বস্তা ১.৫ মিটার উপরে তুলছে।': 'Lifting the sack 1.5 metres up.',
+  'ট্রাকের ড্রপ পজিশনের দিকে যাচ্ছে — ফ্রেম X, ট্রলি Y।': 'Going to the drop point in the truck — frame X, trolley Y.',
+  'হোইস্ট নামছে — স্তরে বস্তা রাখতে যাচ্ছে।': 'Hoist going down — going to place the sack on the layer.',
+  'বস্তা রাখা হয়েছে — {n}/২০০।': 'Sack placed — {n}/200.',
+  'খালি গ্রিপার উপরে উঠছে।': 'Empty gripper going up.',
+  'ট্রাক ভর্তি হয়েছে — ২০০/২০০। হর্ন বাজছে, ফ্রেম হোমে ফিরছে।': 'Truck is full — 200/200. Horn sounds, frame going home.',
+  'ট্রাক ভর্তি — নতুন ট্রাকের জন্য "Truck গেছে" চাপুন।': 'Truck is full — press "Truck left" for a new truck.',
+  'ট্রাক এসেছে — হুইল-স্টপ ও ফটোইলেকট্রিক চেক হচ্ছে (৩ সেকেন্ড)…': 'Truck arrived — checking wheel-stop and photoelectric beam (3 seconds)…',
+  'ট্রাক চলে গেছে — কাউন্টার রিসেট। নতুন ট্রাকের অপেক্ষায় আছে।': 'Truck left — counter reset. Waiting for a new truck.',
+  'রিসেট হয়েছে — ট্রাকের অপেক্ষায় আছে।': 'Reset done — waiting for a truck.',
+  'বস্তা সরবরাহ বন্ধ — পিকআপ খালি হলে সাইকেল বিরতি নেবে।': 'Sack supply off — the cycle will pause when the pickup is empty.',
+  'TRUCK FULL — ২০০/২০০': 'TRUCK FULL — 200/200',
+  'ট্রাক ধরা পড়েছে — ৩ সেকেন্ড পর লোডিং শুরু হচ্ছে…': 'Truck detected — loading starts in 3 seconds…',
+  'লোডিং চলছে': 'Loading…',
+  'ট্রাক আসেনি — লোডিং বন্ধ': 'No truck — loading stopped',
+  'ট্রাক আসেনি': 'No truck',
+  'ট্রাক ভর্তি': 'Truck full',
+  'নামছে': 'Going down',
+  'উঠছে': 'Going up',
+  'ধরে আছে': 'Holding',
+  '🚛 Truck গেছে': '🚛 Truck left',
+  '🚛 Truck এসেছে': '🚛 Truck arrived',
+  '⏸ বিরতি': '⏸ Pause',
+  '▶ চালু': '▶ Play',
+  'বস্তা সরবরাহ: ': 'Sack supply: ',
+  'চালু': 'On',
+  'বন্ধ': 'Off'
+};
+const tr = s => lang === 'bn' ? s : (STR[s] || s);
+// Step names by phase code
+const STEP = {
+  en: { idle: 'Waiting', toPickup: 'Going to pickup', lower: 'Hoist going down', grip: 'Gripper closing', lift: 'Lifting the sack', toDrop: 'Going to drop point', lowerDrop: 'Going down to the layer', release: 'Releasing the sack', liftEmpty: 'Empty gripper going up', home: 'Going home' },
+  bn: { idle: 'অপেক্ষা', toPickup: 'পিকআপের দিকে যাচ্ছে', lower: 'হোইস্ট নামছে', grip: 'গ্রিপার বন্ধ হচ্ছে', lift: 'বস্তা তুলছে', toDrop: 'ড্রপ পজিশনে যাচ্ছে', lowerDrop: 'স্তরে নামছে', release: 'বস্তা ছাড়ছে', liftEmpty: 'খালি গ্রিপার উঠছে', home: 'হোমে ফিরছে' }
+};
+const stepName = c => (STEP[lang] && STEP[lang][c]) || c;
 
 // ---------- Design constants (PROTOTYPE_DESIGN.md v2) ----------
 const SACK = { x: 0.58, y: 0.13, z: 0.95 };   // footprint 0.95 x 0.58, thickness 0.13
@@ -164,9 +302,10 @@ const fill = new THREE.DirectionalLight(0xbfd9ff, 0.35);
 fill.position.set(-6, 8, -8); scene.add(fill);
 
 // ---------- Canvas textures ----------
-function sackTexture() {
-  const c = document.createElement('canvas'); c.width = 256; c.height = 256;
-  const g = c.getContext('2d');
+const sackCanvas = document.createElement('canvas'); sackCanvas.width = 256; sackCanvas.height = 256;
+let sackTexReady = false;
+function drawSackLabel() {
+  const g = sackCanvas.getContext('2d');
   g.fillStyle = '#c9a86a'; g.fillRect(0, 0, 256, 256);
   g.strokeStyle = 'rgba(120,90,40,0.35)'; g.lineWidth = 2;
   for (let i = 0; i < 256; i += 8) {
@@ -176,9 +315,12 @@ function sackTexture() {
   g.fillStyle = '#f5f0e0'; g.fillRect(58, 88, 140, 80);
   g.strokeStyle = '#8a6d3b'; g.lineWidth = 3; g.strokeRect(58, 88, 140, 80);
   g.fillStyle = '#5d4037'; g.font = 'bold 34px sans-serif'; g.textAlign = 'center';
-  g.fillText('চাল', 128, 122);
-  g.font = 'bold 26px sans-serif'; g.fillText('৫০ কেজি', 128, 154);
-  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return t;
+  g.fillText(lang === 'bn' ? 'চাল' : 'RICE', 128, 122);
+  g.font = 'bold 26px sans-serif'; g.fillText(lang === 'bn' ? '৫০ কেজি' : '50 KG', 128, 154);
+}
+function sackTexture() {
+  drawSackLabel();
+  const t = new THREE.CanvasTexture(sackCanvas); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
 function beltTexture() {
   const c = document.createElement('canvas'); c.width = 128; c.height = 128;
@@ -208,6 +350,7 @@ function floorTexture() {
   t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(3, 2); t.colorSpace = THREE.SRGBColorSpace; return t;
 }
 const sackTex = sackTexture();
+sackTexReady = true;
 const beltTex = beltTexture();
 
 // ---------- Materials ----------
@@ -474,12 +617,7 @@ function dropPos(n) {
   const y = BED_Y + layer * SACK.y + SACK.y / 2;
   return { x, y, z, layerTop: BED_Y + layer * SACK.y };
 }
-const STEP_BN = {
-  idle: 'অপেক্ষা', toPickup: 'পিকআপের দিকে যাচ্ছে', lower: 'হোইস্ট নামছে',
-  grip: 'গ্রিপার বন্ধ হচ্ছে', lift: 'বস্তা তুলছে', toDrop: 'ড্রপ পজিশনে যাচ্ছে',
-  lowerDrop: 'স্তরে নামছে', release: 'বস্তা ছাড়ছে', liftEmpty: 'খালি গ্রিপার উঠছে',
-  home: 'হোমে ফিরছে',
-};
+// (STEP map lives in the Language block above; stepName() picks the active language)
 
 // ---------- State ----------
 const S = {
@@ -490,8 +628,8 @@ const S = {
   frameX: PICKUP.x, trolleyZ: 0, gripY: TRAVEL_Y,
   from: null, to: null, drop: null,
 };
-function setStatus(t) { document.getElementById('status').textContent = t; }
-function setBeacon(txt, cls) { const b = document.getElementById('beacon'); b.textContent = txt; b.className = cls || ''; }
+function setStatus(t) { document.getElementById('status').textContent = tr(t); }
+function setBeacon(txt, cls) { const b = document.getElementById('beacon'); b.textContent = tr(txt); b.className = cls || ''; }
 function lamp(id, on) { document.getElementById(id).className = 'lamp ' + (on ? 'on' : 'off'); }
 function gripperYForSackTop(top) { return top + 0.385; } // gripper centre so the carried sack rests on the surface
 function startPhase(name, dur, from, to, drop=null) {
@@ -548,7 +686,7 @@ function nextPhase() {
         startPhase('home', 1.0, { x: S.frameX, z: S.trolleyZ, y: S.gripY }, { x: PICKUP.x, z: 0, y: TRAVEL_Y });
         return;
       }
-      setStatus('বস্তা রাখা হয়েছে — ' + bn(S.count) + '/২০০।'); break;
+      setStatus(tr('বস্তা রাখা হয়েছে — {n}/২০০।').replace('{n}', bn(S.count))); break;
     }
     case 'release':
       startPhase('liftEmpty', 0.6, { x: S.frameX, z: S.trolleyZ, y: S.gripY }, { x: S.frameX, z: S.trolleyZ, y: TRAVEL_Y });
@@ -568,7 +706,7 @@ btnTruck.addEventListener('click', () => {
   if (!S.truck) {
     S.truck = true; S.truckFull = false; S.count = 0;
     truckGroup.visible = true; truckSacks.clear();
-    btnTruck.textContent = '🚛 Truck গেছে';
+    btnTruck.textContent = tr('🚛 Truck গেছে');
     lamp('lampWheel', true); lamp('lampBeam', true); lamp('lampPos', true); lamp('lampSack', S.supply);
     setBeacon('ট্রাক ধরা পড়েছে — ৩ সেকেন্ড পর লোডিং শুরু হচ্ছে…', 'green');
     setStatus('ট্রাক এসেছে — হুইল-স্টপ ও ফটোইলেকট্রিক চেক হচ্ছে (৩ সেকেন্ড)…');
@@ -581,7 +719,7 @@ btnTruck.addEventListener('click', () => {
   } else {
     S.truck = false; S.truckFull = false; S.count = 0;
     truckGroup.visible = false; truckSacks.clear();
-    btnTruck.textContent = '🚛 Truck এসেছে';
+    btnTruck.textContent = tr('🚛 Truck এসেছে');
     lamp('lampWheel', false); lamp('lampBeam', false); lamp('lampPos', false); lamp('lampSack', false);
     setBeacon('ট্রাক আসেনি — লোডিং বন্ধ', '');
     S.phase = 'idle';
@@ -590,20 +728,20 @@ btnTruck.addEventListener('click', () => {
 });
 document.getElementById('btnPlay').addEventListener('click', (e) => {
   S.playing = !S.playing;
-  e.target.textContent = S.playing ? '⏸ বিরতি' : '▶ চালু';
+  e.target.textContent = S.playing ? tr('⏸ বিরতি') : tr('▶ চালু');
 });
 document.getElementById('btnReset').addEventListener('click', () => {
   S.total = 0; S.count = 0; S.simTime = 0; S.truck = false; S.truckFull = false;
   S.phase = 'idle'; S.frameX = PICKUP.x; S.trolleyZ = 0; S.gripY = TRAVEL_Y;
   truckGroup.visible = false; truckSacks.clear(); carried.visible = false;
-  pickupSack.visible = false; btnTruck.textContent = '🚛 Truck এসেছে';
+  pickupSack.visible = false; btnTruck.textContent = tr('🚛 Truck এসেছে');
   lamp('lampWheel', false); lamp('lampBeam', false); lamp('lampPos', false); lamp('lampSack', false);
   setBeacon('ট্রাক আসেনি — লোডিং বন্ধ', '');
   setStatus('রিসেট হয়েছে — ট্রাকের অপেক্ষায় আছে।');
 });
 document.getElementById('btnSupply').addEventListener('click', (e) => {
   S.supply = !S.supply;
-  e.target.textContent = 'বস্তা সরবরাহ: ' + (S.supply ? 'চালু' : 'বন্ধ');
+  e.target.textContent = tr('বস্তা সরবরাহ: ') + (S.supply ? tr('চালু') : tr('বন্ধ'));
   pickupSack.visible = S.supply && S.truck && (S.phase === 'idle' || S.phase === 'toPickup');
   lamp('lampSack', S.supply && S.truck);
   if (S.supply && S.waitingSack && S.truck && !S.truckFull && S.phase === 'idle') {
@@ -624,6 +762,24 @@ addEventListener('resize', () => {
   camera.updateProjectionMatrix();
   renderer.setSize(box.clientWidth, 560);
 });
+
+
+// ---------- Language switch (own button + postMessage from parent page) ----------
+function applyLang() {
+  document.documentElement.lang = lang;
+  document.querySelectorAll('[data-i18n]').forEach(el => { el.textContent = T(el.dataset.i18n); });
+  document.querySelectorAll('[data-i18n-html]').forEach(el => { el.innerHTML = T(el.dataset.i18nHtml); });
+  document.querySelectorAll('.spd').forEach(b => { b.textContent = bn(b.dataset.s) + '×'; });
+  setSpeed(S.speed);
+  btnTruck.textContent = tr(S.truck ? '🚛 Truck গেছে' : '🚛 Truck এসেছে');
+  document.getElementById('btnPlay').textContent = S.playing ? tr('⏸ বিরতি') : tr('▶ চালু');
+  document.getElementById('btnSupply').textContent = tr('বস্তা সরবরাহ: ') + (S.supply ? tr('চালু') : tr('বন্ধ'));
+  const lb = document.getElementById('langBtn'); if (lb) lb.textContent = lang === 'en' ? 'বাংলা' : 'English';
+  if (sackTexReady) { drawSackLabel(); sackTex.needsUpdate = true; }
+}
+function setLang(l) { lang = (l === 'bn') ? 'bn' : 'en'; applyLang(); }
+document.getElementById('langBtn').addEventListener('click', () => setLang(lang === 'en' ? 'bn' : 'en'));
+window.addEventListener('message', e => { if (e.data && e.data.type === 'setLang') setLang(e.data.lang); });
 
 // ---------- Animation loop ----------
 const clock = new THREE.Clock();
@@ -678,17 +834,17 @@ function animate() {
   document.getElementById('dCount').textContent = bn(S.count);
   document.getElementById('dTime').textContent = fmtTime(S.simTime);
   document.getElementById('hudStatus').textContent =
-    !S.truck ? 'ট্রাক আসেনি' : S.truckFull ? 'ট্রাক ভর্তি' : (STEP_BN[S.phase] || S.phase);
-  document.getElementById('hudStep').textContent = STEP_BN[S.phase] || S.phase;
+    !S.truck ? tr('ট্রাক আসেনি') : S.truckFull ? tr('ট্রাক ভর্তি') : stepName(S.phase);
+  document.getElementById('hudStep').textContent = stepName(S.phase);
   document.getElementById('hudX').textContent = bnFloat(S.frameX, 1);
   document.getElementById('hudY').textContent = bnFloat(S.trolleyZ, 1);
   document.getElementById('hudZ').textContent =
-    S.phase === 'lower' || S.phase === 'lowerDrop' ? 'নামছে' :
-    S.phase === 'lift' || S.phase === 'liftEmpty' ? 'উঠছে' : 'ধরে আছে';
+    S.phase === 'lower' || S.phase === 'lowerDrop' ? tr('নামছে') :
+    S.phase === 'lift' || S.phase === 'liftEmpty' ? tr('উঠছে') : tr('ধরে আছে');
   document.getElementById('pX').textContent = bn(Math.round(S.frameX * 1000));
   document.getElementById('pY').textContent = bn(Math.round(S.trolleyZ * 1000));
   document.getElementById('pZ').textContent = bn(Math.round(S.gripY * 1000));
-  document.getElementById('pStep').textContent = STEP_BN[S.phase] || S.phase;
+  document.getElementById('pStep').textContent = stepName(S.phase);
   document.getElementById('pBar').style.width =
     (S.phase === 'idle' ? 0 : Math.min(S.phaseT / S.phaseDur, 1) * 100) + '%';
   controls.update();
