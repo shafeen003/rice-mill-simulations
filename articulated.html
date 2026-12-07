@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title data-i18n="docTitle">Auto Rice Mill — Robotic Inventory Simulation</title>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -42,22 +42,23 @@
   @media (max-width: 768px) {
     html, body { height: 100%; }
     body { display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden; }
-    .topnav { position: sticky; top: 0; z-index: 40; display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; }
-    .topnav a { font-size: 17px; font-weight: 800; }
-    .topnav .langBtnTop { display: inline-block; padding: 8px 14px; font-size: 15px; min-height: 36px; }
+    .topnav { position: sticky; top: 0; z-index: 40; display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; padding-top: max(10px, env(safe-area-inset-top)); padding-left: max(14px, env(safe-area-inset-left)); padding-right: max(14px, env(safe-area-inset-right)); }
+    .topnav a { font-size: 17px; font-weight: 800; display: inline-flex; align-items: center; min-height: 44px; padding: 0 4px; }
+    .topnav .langBtnTop { display: inline-block; padding: 10px 16px; font-size: 15px; min-height: 44px; }
+    .topnav a:focus-visible, .topnav .langBtnTop:focus-visible, .controls button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
     header { padding: 8px 12px 6px; }
-    header h1 { font-size: 17px; }
+    header h1 { font-size: clamp(17px, 4.6vw, 22px); }
     header p { display: none; }
     #scene-container { order: 2; flex: 1 1 auto; min-height: 40vh; min-height: 40dvh; height: auto; margin: 0 8px 6px; }
-    .dashboard { order: 3; grid-template-columns: repeat(3, 1fr); gap: 6px; padding: 4px 8px 6px; }
+    .dashboard { order: 3; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 4px 8px 6px; }
     .card { padding: 7px 8px; }
     .card .label { font-size: 10px; }
-    .card .value { font-size: 17px; }
+    .card .value { font-size: 19px; }
     .card .sub { display: none; }
     .card.status-card { grid-column: 1 / -1; }
-    .card.status-card .value { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .controls { order: 4; flex-wrap: nowrap; overflow-x: auto; gap: 6px; padding: 2px 8px 8px; }
-    .controls button { font-size: 12px; padding: 7px 10px; flex: 0 0 auto; white-space: nowrap; }
+    .card.status-card .value { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .controls { order: 4; flex-wrap: nowrap; overflow-x: auto; gap: 6px; padding: 2px 8px 8px; padding-bottom: max(8px, env(safe-area-inset-bottom)); }
+    .controls button { font-size: 13px; padding: 12px 14px; min-height: 44px; flex: 0 0 auto; white-space: nowrap; }
     .speed-wrap { display: none; }
     .assumption, .legend { display: none; }
   }
