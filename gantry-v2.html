@@ -10,6 +10,7 @@
   .topnav { background: #1a2b3c; padding: 8px 16px; }
   .topnav a { color: #f5a623; text-decoration: none; font-size: 15px; font-weight: 700; }
   .topnav a:hover { text-decoration: underline; }
+  .topnav .langBtnTop { display: none; background: #f5a623; color: #1a1a1a; border: none; border-radius: 8px; font-weight: 700; font-family: inherit; cursor: pointer; }
   header { padding: 12px 16px; background: #1a2b3c; border-bottom: 3px solid #f5a623; }
   header h1 { margin: 0; font-size: 20px; }
   header p { margin: 4px 0 0; font-size: 13px; color: #b9c8d4; }
@@ -41,6 +42,49 @@
   .bar { height: 10px; background: #33414f; border-radius: 5px; overflow: hidden; margin-top: 6px; }
   .bar > div { height: 100%; background: #f5a623; width: 0%; }
   .xyz { font-size: 18px; }
+  /* ---------- Mobile (<=768px): everything on one screen, no scroll ---------- */
+  @media (max-width: 768px) {
+    html, body { height: 100%; }
+    body { display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden; }
+    .topnav { position: sticky; top: 0; z-index: 40; display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; }
+    .topnav a { font-size: 17px; font-weight: 800; }
+    .topnav .langBtnTop { display: inline-block; padding: 8px 14px; font-size: 15px; min-height: 36px; }
+    header { padding: 8px 12px; }
+    header h1 { font-size: 17px; }
+    header p { display: none; }
+    #wrap { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+    #scene-box { flex: 1 1 auto; min-height: 40vh; min-height: 40dvh; }
+    #scene-box canvas { height: 100%; }
+    #hud { font-size: 12px; padding: 6px 8px; line-height: 1.6; }
+    aside { flex: 0 1 auto; min-height: 0; padding: 6px 8px 8px; overflow-y: auto; }
+    .card { padding: 8px 10px; margin-bottom: 6px; }
+    .card h2 { display: none; }
+    .note { display: none; }
+    .bar { display: none; }
+    aside .card:first-child { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 10px; }
+    aside .card:first-child #beacon { grid-column: 1 / -1; font-size: 14px; padding: 4px; margin-bottom: 2px; }
+    aside .card:first-child .row { flex-direction: column; align-items: flex-start; border-bottom: none; padding: 2px 0; font-size: 11px; }
+    aside .card:first-child .row b { font-size: 15px; }
+    aside .card:first-child .row:nth-child(n+7) { display: none; }
+    aside .card:has(h2[data-i18n="lockTitle"]) { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 8px; }
+    aside .card:has(h2[data-i18n="lockTitle"]) > div { font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    aside .card:has(h2[data-i18n="xyzTitle"]) { display: none; }
+    aside .card:has(h2[data-i18n="limitsTitle"]) { display: none; }
+    aside .card:has(h2[data-i18n="v2Title"]) { display: none; }
+    aside .card:has(h2[data-i18n="ctrlTitle"]) { display: flex; flex-wrap: nowrap; overflow-x: auto; align-items: center; }
+    aside .card:has(h2[data-i18n="ctrlTitle"]) br { display: none; }
+    aside .card:has(h2[data-i18n="ctrlTitle"]) input[type=range] { display: none; }
+    aside .card:has(h2[data-i18n="ctrlTitle"]) button { font-size: 12px; padding: 7px 10px; margin: 2px; flex: 0 0 auto; white-space: nowrap; }
+    aside .card:has(h2[data-i18n="statusTitle"]) #status { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  }
+  /* ---------- Desktop (>=769px): sticky 3D canvas, scrolling side panel ---------- */
+  @media (min-width: 769px) {
+    .topnav { position: sticky; top: 0; z-index: 20; }
+    #wrap { flex-wrap: nowrap; align-items: flex-start; }
+    #scene-box { flex: 1 1 420px; position: sticky; top: 36px; height: calc(100vh - 44px); height: calc(100dvh - 44px); min-height: 0; }
+    #scene-box canvas { height: 100%; }
+    aside { flex: 0 1 380px; }
+  }
 </style>
 <script type="importmap">
 { "imports": {
@@ -50,7 +94,7 @@
 </script>
 </head>
 <body>
-<nav class="topnav"><a href="index.html" data-i18n="navHome">← Home</a></nav>
+<nav class="topnav"><a href="index.html" data-i18n="navHome">← Home</a><button type="button" class="langBtn langBtnTop">বাংলা</button></nav>
 <header>
   <h1 data-i18n="h1">Gantry Truck Loader — 3D Simulation v2 (detailed)</h1>
   <p data-i18n="subtitle">Prototype design v2 — auto-start fixed cycle | No camera / scanner | Bay 12 × 6 m | Truck inside 5.5 × 2.3 m | Sack 50 kg | 200 sacks / truck | More detailed model than v1</p>
@@ -88,7 +132,7 @@
       <button id="btnPlay" class="secondary">⏸ Pause</button>
       <button id="btnReset" class="secondary" data-i18n="reset">↺ Reset</button><br>
       <button id="btnSupply" class="secondary">Sack supply: On</button><br>
-      <button id="langBtn" class="secondary">বাংলা</button><br>
+      <button id="langBtn" class="langBtn secondary">বাংলা</button><br>
       <span data-i18n="speed">Speed:</span> <input type="range" id="speed" min="0.5" max="4" step="0.5" value="1">
       <div>
         <button class="spd secondary" data-s="0.5">0.5×</button>
@@ -284,7 +328,7 @@ const VISUAL_CYCLE = 5.5;
 // ---------- Renderer / scene ----------
 const box = document.getElementById('scene-box');
 const renderer = new THREE.WebGLRenderer({ antialias: true });
-renderer.setSize(box.clientWidth, 560);
+renderer.setSize(box.clientWidth, box.clientHeight);
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -292,7 +336,7 @@ box.appendChild(renderer.domElement);
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0x87a8c0);
 scene.fog = new THREE.Fog(0x87a8c0, 30, 70);
-const camera = new THREE.PerspectiveCamera(50, box.clientWidth / 560, 0.1, 200);
+const camera = new THREE.PerspectiveCamera(50, box.clientWidth / box.clientHeight, 0.1, 200);
 camera.position.set(11, 8.5, 12);
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.target.set(2.5, 1.2, 0);
@@ -764,9 +808,9 @@ function setSpeed(v) {
 document.getElementById('speed').addEventListener('input', e => setSpeed(parseFloat(e.target.value)));
 document.querySelectorAll('.spd').forEach(b => b.addEventListener('click', () => setSpeed(parseFloat(b.dataset.s))));
 addEventListener('resize', () => {
-  camera.aspect = box.clientWidth / 560;
+  camera.aspect = box.clientWidth / box.clientHeight;
   camera.updateProjectionMatrix();
-  renderer.setSize(box.clientWidth, 560);
+  renderer.setSize(box.clientWidth, box.clientHeight);
 });
 
 
@@ -780,11 +824,11 @@ function applyLang() {
   btnTruck.textContent = tr(S.truck ? '🚛 Truck গেছে' : '🚛 Truck এসেছে');
   document.getElementById('btnPlay').textContent = S.playing ? tr('⏸ বিরতি') : tr('▶ চালু');
   document.getElementById('btnSupply').textContent = tr('বস্তা সরবরাহ: ') + (S.supply ? tr('চালু') : tr('বন্ধ'));
-  const lb = document.getElementById('langBtn'); if (lb) lb.textContent = lang === 'en' ? 'বাংলা' : 'English';
+  document.querySelectorAll('.langBtn').forEach(b => { b.textContent = lang === 'en' ? 'বাংলা' : 'English'; });
   if (sackTexReady) { drawSackLabel(); sackTex.needsUpdate = true; }
 }
 function setLang(l) { lang = (l === 'bn') ? 'bn' : 'en'; applyLang(); }
-document.getElementById('langBtn').addEventListener('click', () => setLang(lang === 'en' ? 'bn' : 'en'));
+document.querySelectorAll('.langBtn').forEach(b => b.addEventListener('click', () => setLang(lang === 'en' ? 'bn' : 'en')));
 window.addEventListener('message', e => { if (e.data && e.data.type === 'setLang') setLang(e.data.lang); });
 
 // ---------- Animation loop ----------
