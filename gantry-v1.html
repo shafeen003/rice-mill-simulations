@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>গ্যান্ট্রি ট্রাক লোডার — থ্রিডি সিমুলেশন</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Noto Sans Bengali", "Hind Siliguri", system-ui, sans-serif; background: #101418; color: #eef2f5; }
+  header { padding: 12px 16px; background: #1a2b3c; border-bottom: 3px solid #f5a623; }
+  header h1 { margin: 0; font-size: 20px; }
+  header p { margin: 4px 0 0; font-size: 13px; color: #b9c8d4; }
+  #wrap { display: flex; flex-wrap: wrap; }
+  #scene-box { flex: 1 1 620px; min-height: 520px; position: relative; }
+  #scene-box canvas { display: block; width: 100%; height: 560px; }
+  #hud { position: absolute; top: 10px; left: 10px; background: rgba(0,0,0,0.65); padding: 8px 12px; border-radius: 8px; font-size: 14px; line-height: 1.6; }
+  #hud .ok { color: #7ee081; } #hud .bad { color: #ff8a80; } #hud .warn { color: #ffd54f; }
+  aside { flex: 1 1 300px; padding: 14px 16px; background: #161c22; }
+  .card { background: #1e2831; border: 1px solid #33414f; border-radius: 10px; padding: 12px; margin-bottom: 12px; }
+  .card h2 { margin: 0 0 8px; font-size: 16px; color: #f5a623; }
+  .row { display: flex; justify-content: space-between; padding: 4px 0; border-bottom: 1px dashed #33414f; font-size: 15px; }
+  .row:last-child { border-bottom: none; }
+  .row b { font-size: 17px; }
+  .big { font-size: 22px; font-weight: bold; color: #7ee081; }
+  button { background: #f5a623; color: #1a1a1a; border: none; border-radius: 8px; padding: 9px 14px; font-size: 15px; font-weight: bold; cursor: pointer; margin: 3px; font-family: inherit; }
+  button.secondary { background: #33414f; color: #fff; }
+  button.danger { background: #c62828; color: #fff; }
+  button:disabled { opacity: 0.45; cursor: not-allowed; }
+  button.active { outline: 3px solid #fff; }
+  input[type=range] { width: 100%; }
+  .note { font-size: 13px; color: #b9c8d4; line-height: 1.6; }
+  .lamp { display: inline-block; width: 12px; height: 12px; border-radius: 50%; background: #555; margin-right: 6px; vertical-align: middle; }
+  .lamp.on { background: #7ee081; box-shadow: 0 0 6px #7ee081; }
+  .lamp.off { background: #c62828; }
+  #status { font-size: 15px; line-height: 1.6; }
+  #beacon { font-size: 18px; font-weight: bold; padding: 6px; border-radius: 8px; text-align: center; margin-bottom: 8px; background: #333; }
+  #beacon.green { background: #2e7d32; } #beacon.yellow { background: #f9a825; color: #222; } #beacon.red { background: #c62828; }
+</style>
+<script type="importmap">
+{ "imports": {
+  "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<header>
+  <h1>গ্যান্ট্রি ট্রাক লোডার — থ্রিডি সিমুলেশন</h1>
+  <p>প্রোটোটাইপ ডিজাইন v2 — অটো-স্টার্ট ফিক্সড-সাইকেল | ক্যামেরা / স্ক্যানার নেই | বে ১২ × ৬ মি | ট্রাক ভেতরে ৫.৫ × ২.৩ মি | বস্তা ৫০ কেজি | ২০০ বস্তা / ট্রাক</p>
+</header>
+<div id="wrap">
+  <div id="scene-box">
+    <div id="hud">অবস্থা: <span id="hudStatus">ট্রাক আসেনি</span><br>
+    ফ্রেম X: <span id="hudX">০.৩</span> মি &nbsp;•&nbsp; ট্রলি Y: <span id="hudY">০</span> মি &nbsp;•&nbsp; হোইস্ট: <span id="hudZ">উপরে</span></div>
+  </div>
+  <aside>
+    <div class="card">
+      <div id="beacon">ট্রাক আসেনি — লোডিং বন্ধ</div>
+      <h2>ড্যাশবোর্ড</h2>
+      <div class="row"><span>বস্তা লোড হয়েছে (মোট)</span><b id="dTotal">০</b></div>
+      <div class="row"><span>বর্তমান ট্রাক ভরেছে</span><b><span id="dCount">০</span> / ২০০</b></div>
+      <div class="row"><span>সময় (সিমুলেটেড)</span><b id="dTime">০০:০০:০০</b></div>
+      <div class="row"><span>বস্তা / ঘণ্টা</span><b>৭২</b></div>
+      <div class="row"><span>ট্রাক / দিন (৮ ঘণ্টা)</span><b>≈ ২.৫</b></div>
+      <div class="row"><span>এক ট্রাকের সময়</span><b>≈ ২ ঘণ্টা ৪৭ মিনিট</b></div>
+      <div class="row"><span>প্রতি বস্তা (বাস্তব)</span><b>৫০ সেকেন্ড</b></div>
+    </div>
+    <div class="card">
+      <h2>নিয়ন্ত্রণ</h2>
+      <button id="btnTruck">🚛 Truck এসেছে</button>
+      <button id="btnPlay" class="secondary">⏸ বিরতি</button>
+      <button id="btnReset" class="secondary">↺ রিসেট</button><br>
+      <button id="btnSupply" class="secondary">বস্তা সরবরাহ: চালু</button><br>
+      গতি: <input type="range" id="speed" min="0.5" max="4" step="0.5" value="1">
+      <div>
+        <button class="spd secondary" data-s="0.5">০.৫×</button>
+        <button class="spd active" data-s="1">১×</button>
+        <button class="spd secondary" data-s="2">২×</button>
+        <button class="spd secondary" data-s="4">৪×</button>
+        <span id="speedLabel">১×</span>
+      </div>
+      <p class="note">মাউস দিয়ে ঘোরান / জুম করুন (OrbitControls)। অ্যানিমেশন দ্রুত চললেও উপরের ঘড়ি বাস্তব সময় ধরে চলে — ১ বস্তা = ৫০ সেকেন্ড।</p>
+    </div>
+    <div class="card">
+      <h2>অটো-স্টার্ট ইন্টারলক</h2>
+      <div><span class="lamp off" id="lampWheel"></span> হুইল-স্টপ লিমিট সুইচ</div>
+      <div><span class="lamp off" id="lampBeam"></span> ফটোইলেকট্রিক বিম (ট্রাক আছে)</div>
+      <div><span class="lamp off" id="lampPos"></span> পজিশন ঠিক (±১০০ মিমি)</div>
+      <div><span class="lamp off" id="lampSack"></span> পিকআপে বস্তা আছে</div>
+      <p class="note">সবুজ হলে তবেই সাইকেল নিজে শুরু হয়। ট্রাক ১০০ মিমি-র বেশি সরে থাকলে লাল বেকন জ্বলবে, সাইকেল শুরু হবে না।</p>
+    </div>
+    <div class="card">
+      <h2>বর্তমান অবস্থা</h2>
+      <div id="status">ট্রাকের অপেক্ষায় আছে। "Truck এসেছে" চাপুন।</div>
+    </div>
+    <div class="card">
+      <h2>সীমা — জেনে রাখুন</h2>
+      <p class="note">এটি ফিক্সড পিকআপ পয়েন্টের সিমুলেশন। ২৫–৩০ উঁচু স্তূপ থেকে তোলা, যেকোনো ট্রাক পজিশন, বা ক্যামেরা-গাইডেড কাজ এতে মডেল করা হয়নি। দৃশ্যমান বস্তা ২০০টি পর্যন্তই আঁকা হয় — ট্রাক ভরলে নতুন ট্রাক আসে। গতি বাস্তব হোইস্টের (৮ মি/মিনিট) ধরে হিসাব করা, ক্যাটালগের আদর্শ গতি নয়।</p>
+    </div>
+  </aside>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+// ---------- Bengali numerals ----------
+const BN = '০১২৩৪৫৬৭৮৯';
+const bn = n => String(n).replace(/\d/g, d => BN[+d]);
+const bnFloat = (n, d=1) => bn(n.toFixed(d));
+function fmtTime(sec) {
+  sec = Math.floor(sec);
+  const h = Math.floor(sec/3600), m = Math.floor(sec%3600/60), s = sec%60;
+  return bn(String(h).padStart(2,'0')) + ':' + bn(String(m).padStart(2,'0')) + ':' + bn(String(s).padStart(2,'0'));
+}
+
+// ---------- Design constants (PROTOTYPE_DESIGN.md) ----------
+const SACK = { x: 0.58, y: 0.13, z: 0.95 };   // footprint 0.95 x 0.58, thickness 0.13
+const BED_Y = 1.05;                            // truck bed height
+const TRUCK = { x0: 1.0, x1: 6.5, zHalf: 1.15 }; // inner 5.5 x 2.3
+const PICKUP = { x: 0.3, z: 0, y: 0.8 };       // pickup table top
+const BEAM_Y = 4.6;                            // beam underside
+const TRAVEL_Y = 3.5;                          // gripper height while travelling
+const REAL_SEC_PER_SACK = 50;                  // real process time
+const VISUAL_CYCLE = 5.5;                      // visual seconds per sack at 1x
+
+// ---------- Renderer / scene ----------
+const box = document.getElementById('scene-box');
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setSize(box.clientWidth, 560);
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+box.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x87a8c0);
+scene.fog = new THREE.Fog(0x87a8c0, 25, 60);
+const camera = new THREE.PerspectiveCamera(50, box.clientWidth / 560, 0.1, 200);
+camera.position.set(10, 8, 11);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.target.set(2.5, 1.2, 0);
+controls.update();
+scene.add(new THREE.AmbientLight(0xffffff, 0.75));
+const sun = new THREE.DirectionalLight(0xffffff, 1.6);
+sun.position.set(8, 14, 6); sun.castShadow = true;
+sun.shadow.mapSize.set(2048, 2048);
+scene.add(sun);
+
+const M = {
+  ground: new THREE.MeshStandardMaterial({ color: 0x8a8f96 }),
+  bay: new THREE.MeshStandardMaterial({ color: 0x9aa0a6 }),
+  rail: new THREE.MeshStandardMaterial({ color: 0x3a3f45, metalness: 0.7, roughness: 0.4 }),
+  steel: new THREE.MeshStandardMaterial({ color: 0xf5a623, metalness: 0.3, roughness: 0.55 }),
+  steelDark: new THREE.MeshStandardMaterial({ color: 0x33414f, metalness: 0.4, roughness: 0.5 }),
+  trolley: new THREE.MeshStandardMaterial({ color: 0x1565c0, metalness: 0.3, roughness: 0.5 }),
+  rope: new THREE.MeshStandardMaterial({ color: 0x222222 }),
+  sack: new THREE.MeshStandardMaterial({ color: 0xc9a86a, roughness: 0.9 }),
+  sackDark: new THREE.MeshStandardMaterial({ color: 0xb08d4f, roughness: 0.9 }),
+  truck: new THREE.MeshStandardMaterial({ color: 0x2e7d32, metalness: 0.2, roughness: 0.6 }),
+  truckBed: new THREE.MeshStandardMaterial({ color: 0x5d4037, roughness: 0.8 }),
+  cab: new THREE.MeshStandardMaterial({ color: 0xeeeeee, metalness: 0.3, roughness: 0.4 }),
+  yellow: new THREE.MeshStandardMaterial({ color: 0xffeb3b }),
+  conveyor: new THREE.MeshStandardMaterial({ color: 0x37474f, roughness: 0.6 }),
+  fence: new THREE.MeshStandardMaterial({ color: 0xff9800, transparent: true, opacity: 0.35 }),
+  gripper: new THREE.MeshStandardMaterial({ color: 0xc62828, metalness: 0.5, roughness: 0.4 }),
+};
+function mesh(w, h, d, mat, x=0, y=0, z=0, shadow=true) {
+  const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+  m.position.set(x, y, z); m.castShadow = shadow; m.receiveShadow = true;
+  return m;
+}
+
+// ---------- Ground, bay, rails, fence ----------
+const ground = mesh(30, 0.1, 18, M.ground, 2.5, -0.05, 0, false); scene.add(ground);
+const bay = mesh(12, 0.06, 6, M.bay, 2.5, 0.03, 0, false); scene.add(bay);
+// yellow bay border
+[[-3.5, 0], [8.5, 0]].forEach(() => {});
+const borderN = mesh(12, 0.02, 0.12, M.yellow, 2.5, 0.07, -3, false); scene.add(borderN);
+const borderS = mesh(12, 0.02, 0.12, M.yellow, 2.5, 0.07, 3, false); scene.add(borderS);
+// ground rails X (2 x 10 m, span 4.2 m => Z = +/-2.1)
+[-2.1, 2.1].forEach(z => { scene.add(mesh(10, 0.12, 0.18, M.rail, 2.5, 0.09, z)); });
+// rail plinth
+[-2.1, 2.1].forEach(z => { scene.add(mesh(10, 0.1, 0.5, M.steelDark, 2.5, 0.02, z, false)); });
+// wheel stop + parking lines
+scene.add(mesh(0.25, 0.25, 2.3, M.yellow, 6.6, 0.15, 0));
+scene.add(mesh(0.1, 0.02, 2.3, M.yellow, 1.0, 0.07, 0, false));
+// fence around bay (posts + transparent panels)
+for (let x = -3.5; x <= 8.5; x += 2) {
+  scene.add(mesh(0.08, 1.8, 0.08, M.steelDark, x, 0.9, -2.95));
+  scene.add(mesh(0.08, 1.8, 0.08, M.steelDark, x, 0.9, 2.95));
+}
+scene.add(mesh(12, 1.2, 0.04, M.fence, 2.5, 1.0, -2.95, false));
+scene.add(mesh(12, 1.2, 0.04, M.fence, 2.5, 1.0, 2.95, false));
+
+// ---------- Pickup table + conveyor (3 m, X from -2.7 to 0.3) ----------
+const conveyor = new THREE.Group(); scene.add(conveyor);
+conveyor.add(mesh(3.0, 0.12, 0.9, M.conveyor, -1.2, 0.72, 0));
+for (let i = 0; i < 7; i++) conveyor.add(mesh(0.08, 0.05, 0.9, M.yellow, -2.55 + i * 0.45, 0.8, 0));
+conveyor.add(mesh(0.1, 0.72, 0.1, M.steelDark, -2.65, 0.36, -0.4));
+conveyor.add(mesh(0.1, 0.72, 0.1, M.steelDark, -2.65, 0.36, 0.4));
+conveyor.add(mesh(0.1, 0.72, 0.1, M.steelDark, 0.25, 0.36, -0.4));
+conveyor.add(mesh(0.1, 0.72, 0.1, M.steelDark, 0.25, 0.36, 0.4));
+const table = mesh(1.0, 0.8, 1.2, M.steelDark, PICKUP.x, 0.4, 0); scene.add(table);
+const tableTop = mesh(1.0, 0.06, 1.2, M.yellow, PICKUP.x, 0.83, 0); scene.add(tableTop);
+
+// ---------- Truck (built once, hidden until "Truck এসেছে") ----------
+const truckGroup = new THREE.Group(); truckGroup.visible = false; scene.add(truckGroup);
+truckGroup.add(mesh(5.5, 0.25, 2.3, M.truckBed, 3.75, BED_Y - 0.12, 0)); // bed
+truckGroup.add(mesh(5.5, 0.5, 0.08, M.truck, 3.75, BED_Y + 0.25, -1.15)); // side walls
+truckGroup.add(mesh(5.5, 0.5, 0.08, M.truck, 3.75, BED_Y + 0.25, 1.15));
+truckGroup.add(mesh(0.08, 0.5, 2.3, M.truck, 1.0, BED_Y + 0.25, 0)); // tailgate
+truckGroup.add(mesh(1.4, 1.5, 2.2, M.cab, 7.2, 1.0, 0)); // cab
+truckGroup.add(mesh(1.4, 0.5, 2.0, new THREE.MeshStandardMaterial({ color: 0x90caf9 }), 7.2, 1.7, 0)); // windshield
+[[-0.9], [0.9]].forEach(() => {});
+const wheelGeo = new THREE.CylinderGeometry(0.45, 0.45, 0.3, 20);
+const wheelMat = new THREE.MeshStandardMaterial({ color: 0x111111 });
+[[1.8, -1.05], [1.8, 1.05], [5.6, -1.05], [5.6, 1.05], [7.2, -1.05], [7.2, 1.05]].forEach(([x, z]) => {
+  const w = new THREE.Mesh(wheelGeo, wheelMat);
+  w.rotation.x = Math.PI / 2; w.position.set(x, 0.45, z); w.castShadow = true;
+  truckGroup.add(w);
+});
+const truckSacks = new THREE.Group(); truckGroup.add(truckSacks);
+
+// ---------- Portal frame (moves in X as one unit) ----------
+const frame = new THREE.Group(); scene.add(frame);
+const legGeo = new THREE.BoxGeometry(0.3, 5.0, 0.3);
+[-2.1, 2.1].forEach(z => {
+  const leg = new THREE.Mesh(legGeo, M.steel); leg.position.set(0, 2.5, z);
+  leg.castShadow = true; frame.add(leg);
+  const foot = mesh(0.8, 0.15, 0.8, M.steelDark, 0, 0.12, z); frame.add(foot);
+  const wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.18, 0.12, 16), M.steelDark);
+  wheel.rotation.x = Math.PI / 2; wheel.position.set(0, 0.18, z); frame.add(wheel);
+});
+// cross bracing on legs
+[-2.1, 2.1].forEach(z => {
+  const brace = mesh(0.08, 3.2, 0.08, M.steelDark, 0, 2.6, z);
+  brace.rotation.x = 0.5; frame.add(brace);
+});
+// top beam across Z at Y 4.6-5.0
+const beam = mesh(0.35, 0.4, 4.2, M.steel, 0, 4.8, 0); frame.add(beam);
+const beam2 = mesh(0.2, 0.25, 4.2, M.steelDark, 0, 4.45, 0); frame.add(beam2);
+// trolley (moves in Z along beam)
+const trolley = new THREE.Group(); trolley.position.set(0, 4.45, 0); frame.add(trolley);
+trolley.add(mesh(0.5, 0.3, 0.6, M.trolley, 0, 0, 0));
+trolley.add(mesh(0.3, 0.15, 0.7, M.trolley, 0, -0.2, 0));
+// rope (scaled cylinder) + gripper, children of trolley so they follow X and Z
+const ropeGeo = new THREE.CylinderGeometry(0.035, 0.035, 1, 10);
+const rope = new THREE.Mesh(ropeGeo, M.rope); trolley.add(rope);
+const gripper = new THREE.Group(); trolley.add(gripper);
+gripper.add(mesh(0.4, 0.12, 0.5, M.gripper, 0, 0, 0));
+const fingerL = mesh(0.06, 0.35, 0.5, M.gripper, -0.22, -0.2, 0); gripper.add(fingerL);
+const fingerR = mesh(0.06, 0.35, 0.5, M.gripper, 0.22, -0.2, 0); gripper.add(fingerR);
+// carried sack (attached under gripper)
+const sackGeo = new THREE.BoxGeometry(SACK.x, SACK.y, SACK.z);
+const carried = new THREE.Mesh(sackGeo, M.sack); carried.visible = false;
+carried.position.set(0, -0.28, 0); carried.castShadow = true; gripper.add(carried);
+// pickup sack on table
+const pickupSack = new THREE.Mesh(sackGeo, M.sackDark);
+pickupSack.position.set(PICKUP.x, PICKUP.y + SACK.y / 2, PICKUP.z);
+pickupSack.castShadow = true; pickupSack.visible = false; scene.add(pickupSack);
+// beacon light on beam
+const beaconMesh = new THREE.Mesh(new THREE.SphereGeometry(0.12, 12, 12),
+  new THREE.MeshStandardMaterial({ color: 0xff0000, emissive: 0x550000 }));
+beaconMesh.position.set(0, 5.15, 0); frame.add(beaconMesh);
+
+// ---------- Drop grid ----------
+function dropPos(n) {
+  const layer = Math.floor(n / 18), k = n % 18;
+  const row = Math.floor(k / 9), col = k % 9;
+  let x = TRUCK.x0 + 0.14 + col * SACK.x + SACK.x / 2;
+  if (layer % 2 === 1) x += 0.1; // brick-bond offset
+  const z = row === 0 ? -SACK.z / 2 : SACK.z / 2;
+  const y = BED_Y + layer * SACK.y + SACK.y / 2;
+  return { x, y, z, layerTop: BED_Y + layer * SACK.y };
+}
+
+// ---------- State ----------
+const S = {
+  playing: true, speed: 1, truck: false, truckFull: false,
+  supply: true, waitingSack: false,
+  total: 0, count: 0, simTime: 0,
+  phase: 'idle', phaseT: 0, phaseDur: 1,
+  frameX: PICKUP.x, trolleyZ: 0, gripY: TRAVEL_Y,
+  from: null, to: null, drop: null, beeped: false,
+};
+function setStatus(t) { document.getElementById('status').textContent = t; }
+function setBeacon(txt, cls) { const b = document.getElementById('beacon'); b.textContent = txt; b.className = cls || ''; }
+function lamp(id, on) { document.getElementById(id).className = 'lamp ' + (on ? 'on' : 'off'); }
+function gripperYForSackTop(top) { return top + SACK.y + 0.22; } // gripper centre above sack top
+
+function startPhase(name, dur, from, to, drop=null) {
+  S.phase = name; S.phaseT = 0; S.phaseDur = dur;
+  S.from = { ...from }; S.to = { ...to }; S.drop = drop;
+}
+function applyPos(p) { S.frameX = p.x; S.trolleyZ = p.z; S.gripY = p.y; }
+
+// ---------- Cycle logic ----------
+function beginCycle() {
+  if (!S.truck || S.truckFull) return;
+  if (!S.supply) { S.waitingSack = true; setStatus('পিকআপে বস্তা নেই — কনভেয়রে বস্তা আসার অপেক্ষায় আছে।'); return; }
+  S.waitingSack = false;
+  startPhase('toPickup', 1.0, { x: S.frameX, z: S.trolleyZ, y: S.gripY }, { x: PICKUP.x, z: 0, y: TRAVEL_Y });
+  setStatus('পিকআপের দিকে যাচ্ছে — ফ্রেম X-এ চলছে।');
+}
+function nextPhase() {
+  const drop = dropPos(S.count);
+  switch (S.phase) {
+    case 'toPickup':
+      startPhase('lower', 0.7, { x: S.frameX, z: S.trolleyZ, y: S.gripY }, { x: PICKUP.x, z: 0, y: gripperYForSackTop(PICKUP.y) });
+      setStatus('হোইস্ট নামছে — বস্তা ধরতে যাচ্ছে।'); break;
+    case 'lower':
+      startPhase('grip', 0.4, { x: S.frameX, z: S.trolleyZ, y: S.gripY }, { x: S.frameX, z: S.trolleyZ, y: S.gripY });
+      fingerL.position.x = -0.14; fingerR.position.x = 0.14;
+      setStatus('গ্রিপার বন্ধ হচ্ছে — বস্তা ধরছে।'); break;
+    case 'grip':
+      pickupSack.visible = false; carried.visible = true;
+      startPhase('lift', 0.7, { x: S.frameX, z: S.trolleyZ, y: S.gripY }, { x: PICKUP.x, z: 0, y: TRAVEL_Y });
+      setStatus('বস্তা ১.৫ মিটার উপরে তুলছে।'); break;
+    case 'lift':
+      startPhase('toDrop', 1.1, { x: S.frameX, z: S.trolleyZ, y: S.gripY }, { x: drop.x, z: drop.z, y: TRAVEL_Y }, drop);
+      setStatus('ট্রাকের ড্রপ পজিশনের দিকে যাচ্ছে — ফ্রেম X, ট্রলি Y।'); break;
+    case 'toDrop':
+      startPhase('lowerDrop', 0.7, { x: S.frameX, z: S.trolleyZ, y: S.gripY }, { x: drop.x, z: drop.z, y: gripperYForSackTop(drop.layerTop) }, drop);
+      setStatus('হোইস্ট নামছে — স্তরে বস্তা রাখতে যাচ্ছে।'); break;
+    case 'lowerDrop': {
+      startPhase('release', 0.3, { x: S.frameX, z: S.trolleyZ, y: S.gripY }, { x: S.frameX, z: S.trolleyZ, y: S.gripY }, drop);
+      fingerL.position.x = -0.22; fingerR.position.x = 0.22;
+      carried.visible = false;
+      const s = new THREE.Mesh(sackGeo, (drop.layerTop / SACK.y) % 2 === 0 ? M.sack : M.sackDark);
+      s.position.set(drop.x, drop.y, drop.z); s.castShadow = true;
+      truckSacks.add(s);
+      S.count++; S.total++;
+      if (S.count >= 200) {
+        S.truckFull = true;
+        setBeacon('TRUCK FULL — ২০০/২০০', 'yellow');
+        setStatus('ট্রাক ভর্তি হয়েছে — ২০০/২০০। হর্ন বাজছে, ফ্রেম হোমে ফিরছে।');
+        try { const ctx = new (window.AudioContext || window.webkitAudioContext)(); const o = ctx.createOscillator(); o.connect(ctx.destination); o.frequency.value = 660; o.start(); o.stop(ctx.currentTime + 0.8); } catch (e) {}
+        startPhase('home', 1.0, { x: S.frameX, z: S.trolleyZ, y: S.gripY }, { x: PICKUP.x, z: 0, y: TRAVEL_Y });
+        return;
+      }
+      setStatus('বস্তা রাখা হয়েছে — ' + bn(S.count) + '/২০০।'); break;
+    }
+    case 'release':
+      startPhase('liftEmpty', 0.6, { x: S.frameX, z: S.trolleyZ, y: S.gripY }, { x: S.frameX, z: S.trolleyZ, y: TRAVEL_Y });
+      setStatus('খালি গ্রিপার উপরে উঠছে।'); break;
+    case 'liftEmpty':
+      pickupSack.visible = S.supply;
+      beginCycle(); break;
+    case 'home':
+      S.phase = 'idle'; setStatus('ট্রাক ভর্তি — নতুন ট্রাকের জন্য "Truck গেছে" চাপুন।'); break;
+    default: break;
+  }
+}
+
+// ---------- Controls ----------
+const btnTruck = document.getElementById('btnTruck');
+btnTruck.addEventListener('click', () => {
+  if (!S.truck) {
+    S.truck = true; S.truckFull = false; S.count = 0; S.beeped = false;
+    truckGroup.visible = true; truckSacks.clear();
+    btnTruck.textContent = '🚛 Truck গেছে';
+    lamp('lampWheel', true); lamp('lampBeam', true); lamp('lampPos', true); lamp('lampSack', S.supply);
+    setBeacon('ট্রাক ধরা পড়েছে — ৩ সেকেন্ড পর লোডিং শুরু হচ্ছে…', 'green');
+    setStatus('ট্রাক এসেছে — হুইল-স্টপ ও ফটোইলেকট্রিক চেক হচ্ছে (৩ সেকেন্ড)…');
+    pickupSack.visible = S.supply;
+    setTimeout(() => {
+      if (!S.truck || S.truckFull) return;
+      setBeacon('লোডিং চলছে', 'green');
+      beginCycle();
+    }, 3000 / S.speed);
+  } else {
+    S.truck = false; S.truckFull = false; S.count = 0;
+    truckGroup.visible = false; truckSacks.clear();
+    btnTruck.textContent = '🚛 Truck এসেছে';
+    lamp('lampWheel', false); lamp('lampBeam', false); lamp('lampPos', false); lamp('lampSack', false);
+    setBeacon('ট্রাক আসেনি — লোডিং বন্ধ', '');
+    S.phase = 'idle';
+    setStatus('ট্রাক চলে গেছে — কাউন্টার রিসেট। নতুন ট্রাকের অপেক্ষায় আছে।');
+  }
+});
+document.getElementById('btnPlay').addEventListener('click', (e) => {
+  S.playing = !S.playing;
+  e.target.textContent = S.playing ? '⏸ বিরতি' : '▶ চালু';
+});
+document.getElementById('btnReset').addEventListener('click', () => {
+  S.total = 0; S.count = 0; S.simTime = 0; S.truck = false; S.truckFull = false;
+  S.phase = 'idle'; S.frameX = PICKUP.x; S.trolleyZ = 0; S.gripY = TRAVEL_Y;
+  truckGroup.visible = false; truckSacks.clear(); carried.visible = false;
+  pickupSack.visible = false; btnTruck.textContent = '🚛 Truck এসেছে';
+  lamp('lampWheel', false); lamp('lampBeam', false); lamp('lampPos', false); lamp('lampSack', false);
+  setBeacon('ট্রাক আসেনি — লোডিং বন্ধ', '');
+  setStatus('রিসেট হয়েছে — ট্রাকের অপেক্ষায় আছে।');
+});
+document.getElementById('btnSupply').addEventListener('click', (e) => {
+  S.supply = !S.supply;
+  e.target.textContent = 'বস্তা সরবরাহ: ' + (S.supply ? 'চালু' : 'বন্ধ');
+  pickupSack.visible = S.supply && S.truck && (S.phase === 'idle' || S.phase === 'toPickup');
+  lamp('lampSack', S.supply && S.truck);
+  if (S.supply && S.waitingSack && S.truck && !S.truckFull && S.phase === 'idle') {
+    S.waitingSack = false; pickupSack.visible = true; beginCycle();
+  }
+  if (!S.supply) setStatus('বস্তা সরবরাহ বন্ধ — পিকআপ খালি হলে সাইকেল বিরতি নেবে।');
+});
+function setSpeed(v) {
+  S.speed = v;
+  document.getElementById('speed').value = v;
+  document.getElementById('speedLabel').textContent = bnFloat(v, 1) + '×';
+  document.querySelectorAll('.spd').forEach(b => b.classList.toggle('active', parseFloat(b.dataset.s) === v));
+}
+document.getElementById('speed').addEventListener('input', e => setSpeed(parseFloat(e.target.value)));
+document.querySelectorAll('.spd').forEach(b => b.addEventListener('click', () => setSpeed(parseFloat(b.dataset.s))));
+addEventListener('resize', () => {
+  camera.aspect = box.clientWidth / 560;
+  camera.updateProjectionMatrix();
+  renderer.setSize(box.clientWidth, 560);
+});
+
+// ---------- Animation loop ----------
+const clock = new THREE.Clock();
+function animate() {
+  requestAnimationFrame(animate);
+  const dt = Math.min(clock.getDelta(), 0.1);
+  if (S.playing && S.truck && !S.truckFull && S.phase !== 'idle') {
+    S.phaseT += dt * S.speed;
+    const t = Math.min(S.phaseT / S.phaseDur, 1);
+    const e = t * t * (3 - 2 * t); // smoothstep
+    applyPos({
+      x: S.from.x + (S.to.x - S.from.x) * e,
+      z: S.from.z + (S.to.z - S.from.z) * e,
+      y: S.from.y + (S.to.y - S.from.y) * e,
+    });
+    // real process clock advances: 50 s per sack over ~5.5 s visual cycle
+    S.simTime += dt * S.speed * (REAL_SEC_PER_SACK / VISUAL_CYCLE);
+    if (t >= 1) nextPhase();
+  }
+  // apply positions to 3D objects
+  frame.position.x = S.frameX;
+  trolley.position.z = S.trolleyZ;
+  const ropeTop = 4.45, gripTop = S.gripY + 0.06;
+  const ropeLen = Math.max(ropeTop - gripTop, 0.1);
+  rope.scale.y = ropeLen; rope.position.y = -ropeLen / 2;
+  gripper.position.y = -(4.45 - S.gripY);
+  beaconMesh.material.emissive.setHex(S.truckFull ? 0xaa8800 : (S.truck ? 0x005500 : 0x550000));
+  beaconMesh.material.color.setHex(S.truckFull ? 0xffc107 : (S.truck ? 0x00ff00 : 0xff0000));
+  // dashboard
+  document.getElementById('dTotal').textContent = bn(S.total);
+  document.getElementById('dCount').textContent = bn(S.count);
+  document.getElementById('dTime').textContent = fmtTime(S.simTime);
+  document.getElementById('hudStatus').textContent =
+    !S.truck ? 'ট্রাক আসেনি' : S.truckFull ? 'ট্রাক ভর্তি' : S.phase;
+  document.getElementById('hudX').textContent = bnFloat(S.frameX, 1);
+  document.getElementById('hudY').textContent = bnFloat(S.trolleyZ, 1);
+  document.getElementById('hudZ').textContent =
+    S.phase === 'lower' || S.phase === 'lowerDrop' ? 'নামছে' :
+    S.phase === 'lift' || S.phase === 'liftEmpty' ? 'উঠছে' : 'ধরে আছে';
+  controls.update();
+  renderer.render(scene, camera);
+}
+animate();
+</script>
+</body>
+</html>
