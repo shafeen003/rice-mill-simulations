@@ -39,41 +39,30 @@
   #status { font-size: 15px; line-height: 1.6; }
   #beacon { font-size: 18px; font-weight: bold; padding: 6px; border-radius: 8px; text-align: center; margin-bottom: 8px; background: #333; }
   #beacon.green { background: #2e7d32; } #beacon.yellow { background: #f9a825; color: #222; } #beacon.red { background: #c62828; }
-  /* ---------- Mobile (<=768px): everything on one screen, no scroll ---------- */
+  /* ---------- Mobile (<=768px): simulation first, all details below, normal page scroll ---------- */
   @media (max-width: 768px) {
-    html, body { height: 100%; height: 100vh; height: 100dvh; overflow: hidden; }
-    body { display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden; }
-    .topnav { position: sticky; top: 0; z-index: 40; flex: 0 0 auto; display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; padding-top: max(10px, env(safe-area-inset-top)); padding-left: max(14px, env(safe-area-inset-left)); padding-right: max(14px, env(safe-area-inset-right)); }
+    html, body { height: auto; overflow: visible; }
+    body { display: block; height: auto; overflow: visible; }
+    .topnav { position: sticky; top: 0; z-index: 40; display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; padding-top: max(10px, env(safe-area-inset-top)); padding-left: max(14px, env(safe-area-inset-left)); padding-right: max(14px, env(safe-area-inset-right)); }
     .topnav a { font-size: 17px; font-weight: 800; display: inline-flex; align-items: center; min-height: 44px; padding: 0 4px; }
     .topnav .langBtnTop { display: inline-block; padding: 10px 16px; font-size: 15px; min-height: 44px; }
     .topnav a:focus-visible, .topnav .langBtnTop:focus-visible, button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
-    header { flex: 0 0 auto; padding: 8px 12px; }
+    header { padding: 10px 12px; }
     header h1 { font-size: clamp(17px, 4.6vw, 22px); }
-    header p { display: none; }
-    #wrap { flex: 1 1 auto; min-height: 0; overflow: hidden; display: flex; flex-direction: column; }
-    #scene-box { flex: 0 0 45vh; flex: 0 0 45dvh; height: 45vh; height: 45dvh; min-height: 0; }
-    #scene-box canvas { height: 100%; }
+    header p { display: block; font-size: 13px; }
+    #wrap { display: block; overflow: visible; }
+    #scene-box { flex: none; width: 100%; height: 50vh; height: 50dvh; min-height: 0; }
+    #scene-box canvas { height: 100%; max-width: 100%; }
     #hud { font-size: 13px; padding: 6px 8px; line-height: 1.6; background: rgba(0,0,0,0.75); max-width: calc(100% - 20px); }
-    aside { flex: 1 1 auto; min-height: 0; padding: 6px 8px 8px; padding-bottom: max(8px, env(safe-area-inset-bottom)); overflow-y: auto; display: flex; flex-direction: column; }
-    .card { padding: 8px 10px; margin-bottom: 6px; }
-    .card h2 { display: none; }
-    .note { display: none; }
-    .bar { display: none; }
-    aside .card:first-child { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 10px; }
-    aside .card:first-child #beacon { grid-column: 1 / -1; font-size: 14px; padding: 4px; margin-bottom: 2px; }
-    aside .card:first-child .row { flex-direction: column; align-items: flex-start; border-bottom: none; padding: 2px 0; font-size: 12px; }
-    aside .card:first-child .row b { font-size: 16px; }
-    aside .card:first-child .row:nth-child(n+7) { display: none; }
-    aside .card:has(h2[data-i18n="lockTitle"]) { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 8px; }
-    aside .card:has(h2[data-i18n="lockTitle"]) > div { font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    aside .card:has(h2[data-i18n="xyzTitle"]) { display: none; }
-    aside .card:has(h2[data-i18n="limitsTitle"]) { display: none; }
-    aside .card:has(h2[data-i18n="v2Title"]) { display: none; }
-    aside .card:has(h2[data-i18n="ctrlTitle"]) { display: flex; flex-wrap: nowrap; overflow-x: auto; align-items: center; order: -1; }
-    aside .card:has(h2[data-i18n="ctrlTitle"]) br { display: none; }
-    aside .card:has(h2[data-i18n="ctrlTitle"]) input[type=range] { display: none; }
-    aside .card:has(h2[data-i18n="ctrlTitle"]) button { font-size: 13px; padding: 12px 14px; min-height: 44px; margin: 2px; flex: 0 0 auto; white-space: nowrap; }
-    aside .card:has(h2[data-i18n="statusTitle"]) #status { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    aside { display: block; padding: 10px 12px 12px; padding-bottom: max(12px, env(safe-area-inset-bottom)); overflow: visible; }
+    .card { padding: 12px; margin-bottom: 12px; }
+    .card h2 { display: block; font-size: 16px; }
+    .card .row { flex-wrap: wrap; }
+    .row span, .row b { min-width: 0; }
+    .note { display: block; }
+    .bar { display: block; }
+    button { min-height: 44px; padding: 12px 14px; }
+    input[type=range] { display: block; }
   }
   /* ---------- Desktop (>=769px): sticky 3D canvas, scrolling side panel ---------- */
   @media (min-width: 769px) {
