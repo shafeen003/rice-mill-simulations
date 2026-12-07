@@ -41,19 +41,19 @@
   #beacon.green { background: #2e7d32; } #beacon.yellow { background: #f9a825; color: #222; } #beacon.red { background: #c62828; }
   /* ---------- Mobile (<=768px): everything on one screen, no scroll ---------- */
   @media (max-width: 768px) {
-    html, body { height: 100%; }
+    html, body { height: 100%; height: 100vh; height: 100dvh; overflow: hidden; }
     body { display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden; }
-    .topnav { position: sticky; top: 0; z-index: 40; display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; }
+    .topnav { position: sticky; top: 0; z-index: 40; flex: 0 0 auto; display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; }
     .topnav a { font-size: 17px; font-weight: 800; }
     .topnav .langBtnTop { display: inline-block; padding: 8px 14px; font-size: 15px; min-height: 36px; }
-    header { padding: 8px 12px; }
+    header { flex: 0 0 auto; padding: 8px 12px; }
     header h1 { font-size: 17px; }
     header p { display: none; }
-    #wrap { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
-    #scene-box { flex: 1 1 auto; min-height: 40vh; min-height: 40dvh; }
+    #wrap { flex: 1 1 auto; min-height: 0; overflow: hidden; display: flex; flex-direction: column; }
+    #scene-box { flex: 0 0 45vh; flex: 0 0 45dvh; height: 45vh; height: 45dvh; min-height: 0; }
     #scene-box canvas { height: 100%; }
     #hud { font-size: 12px; padding: 6px 8px; line-height: 1.6; }
-    aside { flex: 0 1 auto; min-height: 0; padding: 6px 8px 8px; overflow-y: auto; }
+    aside { flex: 1 1 auto; min-height: 0; padding: 6px 8px 8px; overflow-y: auto; }
     .card { padding: 8px 10px; margin-bottom: 6px; }
     .card h2 { display: none; }
     .note { display: none; }
@@ -78,9 +78,10 @@
   @media (min-width: 769px) {
     .topnav { position: sticky; top: 0; z-index: 20; }
     #wrap { flex-wrap: nowrap; align-items: flex-start; }
-    #scene-box { flex: 1 1 420px; position: sticky; top: 36px; height: calc(100vh - 44px); height: calc(100dvh - 44px); min-height: 0; }
+    #scene-box { flex: 0 0 50%; position: sticky; top: 36px; height: calc(100vh - 44px); height: calc(100dvh - 44px); min-height: 0; }
     #scene-box canvas { height: 100%; }
-    aside { flex: 0 1 380px; }
+    aside { flex: 0 0 50%; }
+    aside .card { max-width: 560px; }
   }
 </style>
 <script type="importmap">
@@ -581,11 +582,19 @@ function setSpeed(v) {
 }
 document.getElementById('speed').addEventListener('input', e => setSpeed(parseFloat(e.target.value)));
 document.querySelectorAll('.spd').forEach(b => b.addEventListener('click', () => setSpeed(parseFloat(b.dataset.s))));
-addEventListener('resize', () => {
-  camera.aspect = box.clientWidth / box.clientHeight;
+function fitRenderer() {
+  const w = box.clientWidth, h = box.clientHeight;
+  if (!w || !h) return;
+  camera.aspect = w / h;
   camera.updateProjectionMatrix();
-  renderer.setSize(box.clientWidth, box.clientHeight);
-});
+  renderer.setSize(w, h);
+}
+addEventListener('resize', fitRenderer);
+addEventListener('orientationchange', fitRenderer);
+addEventListener('load', fitRenderer);
+if ('ResizeObserver' in window) new ResizeObserver(fitRenderer).observe(box);
+setTimeout(fitRenderer, 300);
+fitRenderer();
 
 
 // ---------- Language switch (own button + postMessage from parent page) ----------

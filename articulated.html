@@ -64,13 +64,14 @@
   /* ---------- Desktop (>=769px): sticky 3D canvas left, scrolling panel right ---------- */
   @media (min-width: 769px) {
     .topnav { position: sticky; top: 0; z-index: 20; grid-area: nav; }
-    body { display: grid; grid-template-columns: minmax(0, 1fr) 380px; grid-template-areas: "nav nav" "header header" "dash scene" "controls scene" "assumption scene" "legend scene"; }
+    body { display: grid; grid-template-columns: 50% 50%; grid-template-areas: "nav nav" "header header" "scene dash" "scene controls" "scene assumption" "scene legend"; }
+    .dashboard, .controls, .assumption, .legend { max-width: 560px; justify-self: start; }
     header { grid-area: header; }
     .dashboard { grid-area: dash; padding: 10px 12px; }
     .controls { grid-area: controls; padding: 6px 12px 12px; }
     .assumption { grid-area: assumption; padding-left: 12px; padding-right: 12px; }
     .legend { grid-area: legend; padding-left: 12px; padding-right: 12px; }
-    #scene-container { grid-area: scene; position: sticky; top: 36px; height: calc(100vh - 44px); height: calc(100dvh - 44px); min-height: 0; margin: 0 12px 12px 0; }
+    #scene-container { grid-area: scene; position: sticky; top: 36px; height: calc(100vh - 44px); height: calc(100dvh - 44px); min-height: 0; margin: 0 12px 12px 12px; }
   }
 </style>
 <script type="importmap">
