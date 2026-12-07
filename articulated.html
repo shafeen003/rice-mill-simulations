@@ -8,6 +8,9 @@
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { font-family: 'Noto Sans Bengali', system-ui, sans-serif; background: #0f1e2e; color: #eef4f8; }
+  .topnav { background: #1a3248; padding: 8px 20px; }
+  .topnav a { color: #ffd166; text-decoration: none; font-size: 15px; font-weight: 700; }
+  .topnav a:hover { text-decoration: underline; }
   header { padding: 14px 20px 8px; }
   header h1 { font-size: 24px; color: #ffd166; }
   header p { font-size: 14px; color: #b9d2e0; margin-top: 4px; }
@@ -43,6 +46,7 @@
 </script>
 </head>
 <body>
+<nav class="topnav"><a href="index.html" data-i18n="navHome">← Home</a></nav>
 <header>
   <h1 data-i18n="h1">🏭 Auto Rice Mill — Robotic Inventory Simulation</h1>
   <p data-i18n="subtitle">Room: 100 ft × 60 ft × 40 ft &nbsp;•&nbsp; Sacks: 50 kg, open floor, stacks 25–30 high &nbsp;•&nbsp; Robot 1 → conveyor → Robot 2 → open truck (200 sacks/truck) — fully automatic, no people</p>
@@ -111,6 +115,7 @@ let r1Wait = false;
 const I18N = {
   en: {
     docTitle: 'Auto Rice Mill — Robotic Inventory Simulation',
+    navHome: '← Home',
     h1: '🏭 Auto Rice Mill — Robotic Inventory Simulation',
     subtitle: 'Room: 100 ft × 60 ft × 40 ft • Sacks: 50 kg, open floor, stacks 25–30 high • Robot 1 → conveyor → Robot 2 → open truck (200 sacks/truck) — fully automatic, no people',
     cardLoaded: 'Sacks loaded',
@@ -147,6 +152,7 @@ const I18N = {
   },
   bn: {
     docTitle: 'অটো রাইস মিল — রোবটিক ইনভেন্টরি সিমুলেশন',
+    navHome: '← হোম',
     h1: '🏭 অটো রাইস মিল — রোবটিক ইনভেন্টরি সিমুলেশন',
     subtitle: 'রুম: ১০০ ফুট × ৬০ ফুট × ৪০ ফুট • বস্তা: ৫০ কেজি, খোলা ফ্লোরে ২৫–৩০টি উঁচু স্তূপ • রোবট ১ → কনভেয়র → রোবট ২ → খোলা ট্রাক (২০০ বস্তা/ট্রাক) — সম্পূর্ণ স্বয়ংক্রিয়, কোনো মানুষ নেই',
     cardLoaded: 'বস্তা লোড হয়েছে',

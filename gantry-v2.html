@@ -7,6 +7,9 @@
 <style>
   * { box-sizing: border-box; }
   body { margin: 0; font-family: "Noto Sans Bengali", "Hind Siliguri", system-ui, sans-serif; background: #101418; color: #eef2f5; }
+  .topnav { background: #1a2b3c; padding: 8px 16px; }
+  .topnav a { color: #f5a623; text-decoration: none; font-size: 15px; font-weight: 700; }
+  .topnav a:hover { text-decoration: underline; }
   header { padding: 12px 16px; background: #1a2b3c; border-bottom: 3px solid #f5a623; }
   header h1 { margin: 0; font-size: 20px; }
   header p { margin: 4px 0 0; font-size: 13px; color: #b9c8d4; }
@@ -47,6 +50,7 @@
 </script>
 </head>
 <body>
+<nav class="topnav"><a href="index.html" data-i18n="navHome">← Home</a></nav>
 <header>
   <h1 data-i18n="h1">Gantry Truck Loader — 3D Simulation v2 (detailed)</h1>
   <p data-i18n="subtitle">Prototype design v2 — auto-start fixed cycle | No camera / scanner | Bay 12 × 6 m | Truck inside 5.5 × 2.3 m | Sack 50 kg | 200 sacks / truck | More detailed model than v1</p>
@@ -133,6 +137,7 @@ let lang = 'en';
 const I18N = {
   en: {
     docTitle: 'Gantry Truck Loader — 3D Simulation v2 (detailed)',
+    navHome: '← Home',
     h1: 'Gantry Truck Loader — 3D Simulation v2 (detailed)',
     subtitle: 'Prototype design v2 — auto-start fixed cycle | No camera / scanner | Bay 12 × 6 m | Truck inside 5.5 × 2.3 m | Sack 50 kg | 200 sacks / truck | More detailed model than v1',
     hudStatusLabel: 'Status:',
@@ -178,6 +183,7 @@ const I18N = {
   },
   bn: {
     docTitle: 'গ্যান্ট্রি ট্রাক লোডার — থ্রিডি সিমুলেশন v2 (বিস্তারিত)',
+    navHome: '← হোম',
     h1: 'গ্যান্ট্রি ট্রাক লোডার — থ্রিডি সিমুলেশন v2 (বিস্তারিত)',
     subtitle: 'প্রোটোটাইপ ডিজাইন v2 — অটো-স্টার্ট ফিক্সড-সাইকেল | ক্যামেরা / স্ক্যানার নেই | বে ১২ × ৬ মি | ট্রাক ভেতরে ৫.৫ × ২.৩ মি | বস্তা ৫০ কেজি | ২০০ বস্তা / ট্রাক | v1-এর চেয়ে বিস্তারিত মডেল',
     hudStatusLabel: 'অবস্থা:',
